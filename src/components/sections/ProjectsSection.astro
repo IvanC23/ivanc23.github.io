@@ -38,7 +38,7 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
     <ul class="featured" role="list">
       {featured.map(({ entry, Content }) => (
         <li>
-          <article class="card" aria-labelledby={`project-${entry.id}`}>
+          <article class="card reveal" aria-labelledby={`project-${entry.id}`}>
             <div class="media">
               <Image
                 src={entry.data.cover}
@@ -47,7 +47,7 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
                 sizes="(min-width: 56rem) 40rem, 100vw"
               />
             </div>
-            <div class="body">
+            <div class="body reveal" style="--reveal-order: 1">
               <h3 id={`project-${entry.id}`}>{entry.data.title}</h3>
               {entry.data.award && (
                 <p class="award">
@@ -99,10 +99,10 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
 {
   others.length > 0 && (
     <div class="others">
-      <h3 class="others-title">{site.ui.moreProjects}</h3>
+      <h3 class="others-title reveal">{site.ui.moreProjects}</h3>
       <ul class="list" role="list">
         {others.map((entry) => (
-          <li class="row">
+          <li class="row reveal">
             <p class="year">{entry.data.year}</p>
             <div class="row-main">
               <h4>{entry.data.title}</h4>

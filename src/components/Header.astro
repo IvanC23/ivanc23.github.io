@@ -33,9 +33,32 @@ const sections = await getVisibleSections();
     min-height: var(--header-height);
     display: flex;
     align-items: center;
+  }
+
+  /* Translucent background and bottom border, on their own layer so motion can fade them (opacity only). */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: color-mix(in srgb, var(--color-bg) 85%, transparent);
     border-bottom: var(--border-width) solid var(--color-border);
     backdrop-filter: blur(12px);
+  }
+
+  /* Motion: at the very top of the page the header is see-through; background and border fade in
+     over the first --header-solid-after of scrolling. Without support or with reduced motion they are always on. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .site-header::before {
+        /* Longhands on purpose: with `animation: fade-in linear both` the CSS minifier folds the timeline
+           into the shorthand, which browsers reject. */
+        animation-name: fade-in;
+        animation-fill-mode: both;
+        animation-timeline: scroll();
+        animation-range: 0 var(--header-solid-after);
+      }
+    }
   }
 
   .inner {

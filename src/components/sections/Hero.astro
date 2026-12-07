@@ -15,11 +15,11 @@ const iconFor = (label: string): IconName => knownIcons[label.toLowerCase()] ?? 
 
 <section id="top" class="hero" aria-labelledby="hero-title">
   <div class="container">
-    <p class="eyebrow">{profile.title}</p>
-    <h1 id="hero-title">{profile.name}</h1>
-    <p class="tagline">{profile.tagline}</p>
-    <p class="location"><Icon name="pin" />{profile.location}</p>
-    <ul class="contacts" role="list" aria-label={site.ui.contactLabel}>
+    <p class="eyebrow hero-in" style="--hero-order: 0">{profile.title}</p>
+    <h1 id="hero-title" class="hero-in" style="--hero-order: 1">{profile.name}</h1>
+    <p class="tagline hero-in" style="--hero-order: 2">{profile.tagline}</p>
+    <p class="location hero-in" style="--hero-order: 3"><Icon name="pin" />{profile.location}</p>
+    <ul class="contacts hero-in" style="--hero-order: 4" role="list" aria-label={site.ui.contactLabel}>
       <li>
         <a class="button primary" href={`mailto:${profile.email}`}><Icon name="mail" />{profile.email}</a>
       </li>

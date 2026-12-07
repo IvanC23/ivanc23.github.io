@@ -11,10 +11,10 @@ const { Content } = await render(about);
 ---
 
 <div class="about">
-  <div class="prose bio">
+  <div class="prose bio reveal">
     <Content />
   </div>
-  <div class="skills">
+  <div class="skills reveal" style="--reveal-order: 1">
     <h3>{site.ui.skills}</h3>
     <dl>
       {
