@@ -24,7 +24,9 @@ ui:
   present: Present
   techLabel: Technologies
   teamOf: Team of
-  readMore: Read more
+  # Link to a project's own page (projects with text below the closing --- line).
+  caseStudy: Case study
+  backToProjects: All projects
   moreProjects: More projects
   # Text of the project link buttons, one per link type.
   links:

@@ -31,14 +31,20 @@ const endAfterStartError = { message: '`end` must be the same as or later than `
 
 const profile = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/profile' }),
-  schema: z.object({
-    name: z.string().min(1),
-    title: z.string().min(1),
-    tagline: z.string().min(1),
-    location: z.string().min(1),
-    email: z.email(),
-    socials: z.array(z.object({ label: z.string().min(1), url: z.url() })).min(1),
-  }),
+  schema: ({ image }) =>
+    z
+      .object({
+        name: z.string().min(1),
+        title: z.string().min(1),
+        tagline: z.string().min(1),
+        location: z.string().min(1),
+        email: z.email(),
+        socials: z.array(z.object({ label: z.string().min(1), url: z.url() })).min(1),
+        /** Portrait shown in a round frame in the Hero. Leave out (with photoAlt) to show no photo. */
+        photo: image().optional(),
+        photoAlt: z.string().min(1).optional(),
+      })
+      .refine((d) => !d.photo || d.photoAlt, { message: '`photoAlt` is required with `photo`', path: ['photoAlt'] }),
 });
 
 const work = defineCollection({
@@ -160,8 +166,10 @@ const site = defineCollection({
       techLabel: z.string().min(1),
       /** Projects: "Team of" + teamSize, e.g. "Team of 3". */
       teamOf: z.string().min(1),
-      /** Projects: label of the expandable long description. */
-      readMore: z.string().min(1),
+      /** Projects: link from a card to the project's own page (only for files with text below the front matter). */
+      caseStudy: z.string().min(1),
+      /** Project page: link back to the Projects section of the home page. */
+      backToProjects: z.string().min(1),
       /** Projects: title above the compact list of non-featured projects. */
       moreProjects: z.string().min(1),
       /** Projects: text of each link button, one per key of `links` in a project file. */

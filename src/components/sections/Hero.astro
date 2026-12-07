@@ -1,6 +1,7 @@
 ---
 // Hero: first block of the page. All text comes from src/content/profile/profile.yaml.
 import Icon, { type IconName } from '../Icon.astro';
+import { Image } from 'astro:assets';
 import ExternalLink from '../ExternalLink.astro';
 import { getProfile, getSite } from '../../lib/content';
 
@@ -14,26 +15,43 @@ const iconFor = (label: string): IconName => knownIcons[label.toLowerCase()] ?? 
 ---
 
 <section id="top" class="hero" aria-labelledby="hero-title">
-  <div class="container">
-    <p class="eyebrow hero-in" style="--hero-order: 0">{profile.title}</p>
-    <h1 id="hero-title" class="hero-in" style="--hero-order: 1">{profile.name}</h1>
-    <p class="tagline hero-in" style="--hero-order: 2">{profile.tagline}</p>
-    <p class="location hero-in" style="--hero-order: 3"><Icon name="pin" />{profile.location}</p>
-    <ul class="contacts hero-in" style="--hero-order: 4" role="list" aria-label={site.ui.contactLabel}>
-      <li>
-        <a class="button primary" href={`mailto:${profile.email}`}><Icon name="mail" />{profile.email}</a>
-      </li>
-      {
-        profile.socials.map((social) => (
-          <li>
-            <ExternalLink class="button" href={social.url} rel="me noopener">
-              <Icon name={iconFor(social.label)} />
-              {social.label}
-            </ExternalLink>
-          </li>
-        ))
-      }
-    </ul>
+  <div class="container layout">
+    <div class="text">
+      <p class="eyebrow hero-in" style="--hero-order: 0">{profile.title}</p>
+      <h1 id="hero-title" class="hero-in" style="--hero-order: 1">{profile.name}</h1>
+      <p class="tagline hero-in" style="--hero-order: 2">{profile.tagline}</p>
+      <p class="location hero-in" style="--hero-order: 3"><Icon name="pin" />{profile.location}</p>
+      <ul class="contacts hero-in" style="--hero-order: 4" role="list" aria-label={site.ui.contactLabel}>
+        <li>
+          <a class="button primary" href={`mailto:${profile.email}`}><Icon name="mail" />{profile.email}</a>
+        </li>
+        {
+          profile.socials.map((social) => (
+            <li>
+              <ExternalLink class="button" href={social.url} rel="me noopener">
+                <Icon name={iconFor(social.label)} />
+                {social.label}
+              </ExternalLink>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    {
+      /* Round portrait with an accent ring. After the text in the HTML; shown above it on small screens. */
+      profile.photo && (
+        <div class="photo hero-in" style="--hero-order: 2">
+          <Image
+            src={profile.photo}
+            alt={profile.photoAlt ?? ''}
+            widths={[320, 480, 640, 960, 1280]}
+            sizes="(min-width: 48rem) 34rem, 18rem"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      )
+    }
   </div>
 </section>
 
@@ -55,6 +73,58 @@ const iconFor = (label: string): IconName => knownIcons[label.toLowerCase()] ?? 
     aspect-ratio: 1;
     background: radial-gradient(closest-side, var(--color-accent-soft), transparent);
     pointer-events: none;
+  }
+
+  /* ---------- Layout: text + portrait ---------- */
+  .layout {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  /* Round frame: the outline is the accent ring (a small gap away from the photo),
+     the shadows a soft accent halo around it. */
+  .photo {
+    --ring-gap: 4px;
+    --ring-width: 2px;
+    --halo: 0.5rem;
+    order: -1; /* small screens: portrait above the name */
+    justify-self: start;
+    width: clamp(7rem, 30vw, 9rem);
+    aspect-ratio: 1;
+    margin: calc(var(--ring-gap) + var(--ring-width));
+    overflow: clip;
+    border-radius: 50%;
+    outline: var(--ring-width) solid var(--color-accent);
+    outline-offset: var(--ring-gap);
+    box-shadow:
+      0 0 0 var(--ring-gap) var(--color-bg),
+      0 0 0 calc(var(--ring-gap) + var(--ring-width) + var(--halo)) var(--color-accent-soft),
+      0 0 4rem var(--color-accent-soft);
+  }
+
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* The photo is landscape and wide: zoom on face and shoulders. */
+    transform: scale(1.35);
+    transform-origin: 48% 10%;
+  }
+
+  @media (min-width: 48rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-8);
+    }
+
+    .photo {
+      order: 0;
+      --ring-gap: 6px;
+      --ring-width: 3px;
+      --halo: 0.75rem;
+      width: clamp(13rem, 24vw, 18rem);
+    }
   }
 
   .eyebrow {

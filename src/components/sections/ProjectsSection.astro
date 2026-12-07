@@ -1,42 +1,25 @@
 ---
 // Projects: featured projects as wide cards (one per row), the others as a compact list.
 // One file per project in src/content/projects/; `featured` and `order` decide where and in which order.
+// A project with text below its front matter also gets its own page (src/pages/projects/[id].astro),
+// linked from the card or row with a "Case study" button.
 import { Image } from 'astro:assets';
-import { getCollection, render, type CollectionEntry } from 'astro:content';
-import Icon from '../Icon.astro';
-import ExternalLink from '../ExternalLink.astro';
+import { getCollection } from 'astro:content';
 import TagList from '../TagList.astro';
+import ProjectDetails from '../ProjectDetails.astro';
 import { getSite } from '../../lib/content';
+import { byOrder, hasPage, pageUrl } from '../../lib/projects';
 
 const site = await getSite();
 const all = await getCollection('projects');
-// Lower `order` first; same order: newest first.
-const byOrder = (a: CollectionEntry<'projects'>, b: CollectionEntry<'projects'>) =>
-  a.data.order - b.data.order || b.data.year - a.data.year;
-
-const featured = await Promise.all(
-  all
-    .filter((entry) => entry.data.featured)
-    .sort(byOrder)
-    .map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
-);
+const featured = all.filter((entry) => entry.data.featured).sort(byOrder);
 const others = all.filter((entry) => !entry.data.featured).sort(byOrder);
-
-/** Link buttons of a project, in the order they are written in its file. */
-const linksOf = (entry: CollectionEntry<'projects'>) =>
-  (Object.entries(entry.data.links) as [keyof typeof site.ui.links, string | undefined][])
-    .filter((link): link is [keyof typeof site.ui.links, string] => Boolean(link[1]))
-    .map(([key, url]) => ({ key, url, label: site.ui.links[key] }));
-
-/** "Role · 2023 · Team of 3" */
-const metaOf = (entry: CollectionEntry<'projects'>) =>
-  [entry.data.role, entry.data.year, entry.data.teamSize && `${site.ui.teamOf} ${entry.data.teamSize}`].filter(Boolean);
 ---
 
 {
   featured.length > 0 && (
     <ul class="featured" role="list">
-      {featured.map(({ entry, Content }) => (
+      {featured.map((entry) => (
         <li>
           <article class="card reveal" aria-labelledby={`project-${entry.id}`}>
             <div class="media">
@@ -49,47 +32,12 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
             </div>
             <div class="body reveal" style="--reveal-order: 1">
               <h3 id={`project-${entry.id}`}>{entry.data.title}</h3>
-              {entry.data.award && (
-                <p class="award">
-                  <Icon name="award" />
-                  {entry.data.award}
-                </p>
-              )}
-              <p class="meta">
-                {metaOf(entry).map((part, i) => (
-                  <>
-                    {i > 0 && <span aria-hidden="true"> · </span>}
-                    <span>{part}</span>
-                  </>
-                ))}
-              </p>
+              <ProjectDetails entry={entry} part="award" />
+              <ProjectDetails entry={entry} part="meta" />
               <p class="summary">{entry.data.summary}</p>
               <TagList items={entry.data.tech} />
-              {linksOf(entry).length > 0 && (
-                <ul class="links" role="list">
-                  {linksOf(entry).map((link) => (
-                    <li>
-                      <ExternalLink class="link-button" href={link.url}>
-                        {link.label}
-                        <Icon name="arrow" />
-                      </ExternalLink>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <ProjectDetails entry={entry} part="links" pageHref={hasPage(entry) ? pageUrl(entry) : undefined} />
             </div>
-            {/* Full width under cover and text, so a long body never leaves an empty column. */}
-            {entry.body?.trim() && (
-              <details class="more">
-                <summary>
-                  <Icon name="chevron" class="chevron" />
-                  {site.ui.readMore}
-                </summary>
-                <div class="prose">
-                  <Content />
-                </div>
-              </details>
-            )}
           </article>
         </li>
       ))}
@@ -107,27 +55,13 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
             <p class="year">{entry.data.year}</p>
             <div class="row-main">
               <h4>{entry.data.title}</h4>
-              {entry.data.award && (
-                <p class="award">
-                  <Icon name="award" />
-                  {entry.data.award}
-                </p>
-              )}
+              <ProjectDetails entry={entry} part="award" />
               <p class="summary">{entry.data.summary}</p>
               <TagList items={entry.data.tech} />
             </div>
-            {linksOf(entry).length > 0 && (
-              <ul class="links" role="list">
-                {linksOf(entry).map((link) => (
-                  <li>
-                    <ExternalLink class="link-button" href={link.url}>
-                      {link.label}
-                      <Icon name="arrow" />
-                    </ExternalLink>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <div class="row-links">
+              <ProjectDetails entry={entry} part="links" pageHref={hasPage(entry) ? pageUrl(entry) : undefined} />
+            </div>
           </li>
         ))}
       </ul>
@@ -168,11 +102,6 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
     padding: var(--space-5);
   }
 
-  .meta {
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-  }
-
   .summary {
     max-width: var(--width-prose);
   }
@@ -189,100 +118,9 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
       align-self: stretch;
     }
 
-    .body,
-    .more {
+    .body {
       padding: var(--space-6);
     }
-
-    .more {
-      padding-block: var(--space-4);
-    }
-  }
-
-  /* ---------- Award badge ---------- */
-  .award {
-    display: inline-flex;
-    align-items: center;
-    justify-self: start;
-    gap: var(--space-2);
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-full);
-    background: var(--color-accent-soft);
-    color: var(--color-text);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
-  }
-
-  .award :global(.icon) {
-    color: var(--color-accent);
-  }
-
-  /* ---------- Link buttons ---------- */
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .links :global(.link-button) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-1) var(--space-3);
-    border: var(--border-width) solid var(--color-accent);
-    border-radius: var(--radius-full);
-    color: var(--color-accent);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
-    text-decoration: none;
-    transition:
-      background-color var(--duration-fast) var(--ease-out),
-      color var(--duration-fast) var(--ease-out);
-  }
-
-  .links :global(.link-button:hover) {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-
-  /* ---------- Read more: a full-width row at the bottom of the card ---------- */
-  .more {
-    grid-column: 1 / -1;
-    padding: var(--space-4) var(--space-5);
-    border-top: var(--border-width) solid var(--color-border);
-  }
-
-  .more summary {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    color: var(--color-text);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .more summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .more summary:hover {
-    color: var(--color-accent);
-  }
-
-  .more :global(.chevron) {
-    color: var(--color-accent);
-    transition: transform var(--duration-base) var(--ease-out);
-  }
-
-  .more[open] :global(.chevron) {
-    transform: rotate(90deg);
-  }
-
-  .more .prose {
-    max-width: var(--width-prose);
-    margin-top: var(--space-4);
   }
 
   /* ---------- Other projects: compact list ---------- */
@@ -332,7 +170,7 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
       padding-top: 0.2em;
     }
 
-    .row .links {
+    .row-links :global(.links) {
       justify-content: flex-end;
     }
   }

@@ -1,0 +1,117 @@
+---
+// Project page ("case study"): one static page per project file that has text below its front matter.
+// URL: /projects/<file name>/. Linked from the "Case study" button of the card or list row.
+import { Image } from 'astro:assets';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import TagList from '../../components/TagList.astro';
+import ProjectDetails from '../../components/ProjectDetails.astro';
+import { getProfile, getSite } from '../../lib/content';
+import { hasPage } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.filter(hasPage).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const profile = await getProfile();
+const site = await getSite();
+---
+
+<BaseLayout title={`${entry.data.title} — ${profile.name}`} description={entry.data.summary}>
+  <article id="top" class="project container" aria-labelledby="project-title">
+    <a class="back hero-in" style="--hero-order: 0" href="/#projects">
+      <Icon name="arrow-left" />
+      {site.ui.backToProjects}
+    </a>
+
+    <header class="intro">
+      <h1 id="project-title" class="hero-in" style="--hero-order: 1">{entry.data.title}</h1>
+      <div class="details hero-in" style="--hero-order: 2">
+        <ProjectDetails entry={entry} part="award" />
+        <ProjectDetails entry={entry} part="meta" />
+      </div>
+      <p class="lead hero-in" style="--hero-order: 3">{entry.data.summary}</p>
+      <div class="details hero-in" style="--hero-order: 4">
+        <TagList items={entry.data.tech} />
+        <ProjectDetails entry={entry} part="links" />
+      </div>
+    </header>
+
+    <figure class="cover hero-in" style="--hero-order: 5">
+      <Image
+        src={entry.data.cover}
+        alt={entry.data.coverAlt}
+        widths={[640, 960, 1280, 1920]}
+        sizes="(min-width: 76rem) 72rem, 100vw"
+        loading="eager"
+      />
+    </figure>
+
+    <div class="prose body reveal">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .project {
+    padding-top: var(--space-7);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: var(--color-accent);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  .details {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .lead {
+    max-width: var(--width-prose);
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+  }
+
+  .cover {
+    margin-top: var(--space-7);
+    overflow: clip;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-border);
+  }
+
+  .cover :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .body {
+    margin-top: var(--space-7);
+    font-size: var(--text-lg);
+  }
+</style>

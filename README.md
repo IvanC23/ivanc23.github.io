@@ -33,7 +33,7 @@ names the file and the field.
 
 | Folder                 | What it is                    | One entry =                        |
 | :--------------------- | :---------------------------- | :--------------------------------- |
-| `profile/profile.yaml` | Name, title, contacts (Hero)  | single file, edit in place         |
+| `profile/profile.yaml` | Name, title, contacts, photo (Hero) | single file + the photo next to it |
 | `work/`                | Jobs, newest first            | one `.md` file                     |
 | `projects/`            | Projects (featured + others)  | one `.md` file + its cover image   |
 | `education/`           | Degrees, thesis, awards       | one `.md` file                     |
@@ -60,14 +60,17 @@ Conventions:
   Education dates may also be just the year, in quotes (e.g. `"2021"`).
 - Projects: `featured: true` gives it a large card (one per row, cover on the side); the others go in the
   compact "More projects" list. `order` sorts both (lower first, then newest).
-- `summary` is at most 160 characters and is always shown. The text below the `---` of a project appears only
-  on featured cards, inside "Read more"; leave it empty if there is nothing more to say.
+- `summary` is at most 160 characters and is always shown. If a project has text below the `---`, it also gets
+  its own page at `/projects/<file name>/` (cover, details and that text), linked by a "Case study" button on
+  its card or row. No text = no page and no button.
 - Work and Education: the text below the `---` is shown under the entry. Side Projects: it is a private note,
   not shown (the grid shows image, title, tool, year and the video link).
 - Lists written as `[a, b, c]`: put quotes around any item that contains a comma,
   e.g. `["Git (Fork, SourceTree)", Rider]`, otherwise it is split in two.
 - Socials in `profile.yaml`: labels `GitHub` and `LinkedIn` get their icon, any other label a generic link icon.
-- Interface words (Present, Read more, link button texts, ...) are in `site/site.yaml` under `ui`.
+- Hero photo: `photo: ./name.jpg` (next to `profile.yaml`) plus `photoAlt`. It is cropped to a circle and
+  zoomed on the face, so a portrait with the face in the upper middle works best. Delete both lines to hide it.
+- Interface words (Present, Case study, All projects, link button texts, ...) are in `site/site.yaml` under `ui`.
 - Videos are links (YouTube/Vimeo), never committed files.
 - Markdown stays plain: no MDX, no components inside content files.
 
