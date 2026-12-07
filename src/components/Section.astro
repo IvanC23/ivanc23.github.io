@@ -39,18 +39,14 @@ const titleId = `${id}-title`;
     transform-origin: left;
   }
 
-  /* Motion: the accent mark grows while the title reveals (see src/styles/motion.css). */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .title {
-        view-timeline-name: --section-title;
-      }
+  /* Motion: the accent mark grows just after the title reveals (see src/styles/motion.css). */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(.js-reveal) .title::before {
+      transition: transform var(--reveal-duration) var(--ease-out) var(--reveal-stagger);
+    }
 
-      .title::before {
-        animation: reveal-grow var(--reveal-ease) both;
-        animation-timeline: --section-title;
-        animation-range: cover var(--reveal-stagger) cover calc(var(--reveal-stagger) + var(--reveal-length));
-      }
+    :global(.js-reveal) .title:not(:global(.is-visible))::before {
+      transform: scaleX(0);
     }
   }
 </style>
