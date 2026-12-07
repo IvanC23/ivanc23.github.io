@@ -39,6 +39,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-body" preload />
+
+    <!-- Reveal on enter (src/styles/motion.css): enabled before the first paint, so nothing flashes.
+         Without JavaScript or with reduced motion the class is never set and all content stays visible. -->
+    <script is:inline>
+      if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        document.documentElement.classList.add('js-reveal');
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">{site.ui.skipLink}</a>
@@ -49,6 +57,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <Footer />
   </body>
 </html>
+
+<script>
+  import '../scripts/reveal';
+</script>
 
 <style>
   .skip-link {

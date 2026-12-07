@@ -83,17 +83,12 @@
   --duration-slow: 600ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  /* Scroll reveal: how far an element rises while it fades in. */
-  --reveal-distance: 1.5rem;
-  /* Scroll reveal: how much scrolling (after the element's top enters the viewport) the reveal takes.
-     In vh, so on any screen the element finishes appearing around the middle, where the eye is
-     (a fixed length ended within the bottom strip of tall screens: the reveal went unnoticed). */
-  --reveal-length: 40vh;
-  /* Scroll reveal: extra scrolling before the next element of a group starts (gallery columns, card text). */
-  --reveal-stagger: 6vh;
-  /* Scroll reveal: progress follows the scroll evenly. An ease-out curve did most of the fade
-     in the first few pixels, so elements looked already visible when they entered. */
-  --reveal-ease: linear;
+  /* Reveal on enter: how far an element rises (from below) while it fades in. */
+  --reveal-distance: 3rem;
+  /* Reveal on enter: how long the fade + rise lasts once the element enters the viewport. */
+  --reveal-duration: 700ms;
+  /* Reveal on enter: delay before the next element of a group (gallery columns, card text, skills). */
+  --reveal-stagger: 120ms;
   /* Hero entrance on page load: delay between one line and the next. */
   --hero-stagger: 90ms;
   /* Header: scrolling over which its background and border fade in. */

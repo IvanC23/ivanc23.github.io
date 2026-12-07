@@ -89,12 +89,14 @@ Conventions:
 
 ### Motion
 
-- Scroll reveals and the hero entrance live in `src/styles/motion.css`; their distances and timings are
-  tokens in `tokens.css` (`--reveal-*`, `--hero-stagger`, `--header-solid-after`).
-- Add `class="reveal"` to an element to make it fade in and rise as it scrolls into view;
-  `style="--reveal-order: 1"` (2, 3, ...) starts it a little after its siblings.
-- Pure CSS, no JavaScript. Browsers without scroll-driven animations (e.g. Firefox) and visitors with
-  reduced motion see everything at once, without movement. New content entries are animated automatically.
+- Reveal on enter and the hero entrance live in `src/styles/motion.css`; distance, duration and delays are
+  tokens in `tokens.css` (`--reveal-distance`, `--reveal-duration`, `--reveal-stagger`, `--hero-stagger`).
+- Add `class="reveal"` to an element: the first time it enters the screen it rises from below and fades in
+  (a timed transition, independent of scroll speed). `style="--reveal-order: 1"` (2, 3, ...) starts it a
+  little after its siblings. New content entries are animated automatically.
+- A small script (`src/scripts/reveal.ts`, IntersectionObserver) marks elements as they enter. Without
+  JavaScript, and for visitors with reduced motion, nothing is hidden: everything is shown at once.
+- The header background fades in with pure CSS (`animation-timeline: scroll()`, `--header-solid-after`).
 - Animate only `opacity` and `transform`. In component styles write `animation-timeline` with longhands
   (`animation-name`, ...) or a `var()` in the `animation` shorthand: otherwise the build minifier folds the
   timeline into the shorthand and browsers ignore the whole animation.

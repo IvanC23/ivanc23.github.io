@@ -1,15 +1,18 @@
 /*
- * Motion (M4): scroll-driven reveal effects and the hero entrance.
+ * Motion: reveal on enter and the hero entrance.
  *
  * Progressive enhancement, by construction:
- * - Every rule is inside `prefers-reduced-motion: no-preference`: with reduced motion nothing moves at all.
- * - Scroll reveals are also inside `@supports (animation-timeline: view())`: browsers without scroll-driven
- *   animations (e.g. Firefox today) never apply them, so the content is simply there, fully visible.
- * - No JavaScript: nothing starts hidden waiting for a script.
+ * - Every rule is inside `screen and (prefers-reduced-motion: no-preference)`: with reduced motion
+ *   (or when printing) nothing moves and nothing is hidden.
+ * - Reveals start hidden only under `html.js-reveal`, a class set by an inline script in the <head>
+ *   (BaseLayout) when JavaScript and IntersectionObserver are available. Without JavaScript the class is
+ *   never set and the content is simply there, fully visible.
+ * - src/scripts/reveal.ts adds `is-visible` to each `.reveal` once it enters the viewport (one time only);
+ *   the CSS transition then fades it in and lets it rise into place. Timing does not depend on scroll speed.
  * - Only opacity and transform are animated (no layout shift). Values come from tokens.css.
  *
  * Usage in components:
- * - class="reveal"                fade in and rise while it scrolls into view.
+ * - class="reveal"                fade in and rise from below when it enters the viewport.
  * - style="--reveal-order: 1"     start a bit later than its siblings (1, 2, ...), for staggered groups.
  * - class="hero-in" + --hero-order: 0, 1, ...   entrance on page load (hero only).
  */
@@ -21,25 +24,13 @@
   }
 }
 
-@keyframes reveal-grow {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes reveal-pop {
-  from {
-    transform: scale(0);
-  }
-}
-
 @keyframes fade-in {
   from {
     opacity: 0;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   /* ---------- Hero: entrance on load (plain CSS animation, supported everywhere) ---------- */
   .hero-in {
     /* backwards: hidden during its delay, then no leftover transform once finished. */
@@ -47,15 +38,16 @@
     animation-delay: calc(var(--hero-order, 0) * var(--hero-stagger));
   }
 
-  /* ---------- Scroll reveals ---------- */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      /* The reveal runs while the element's top travels from the bottom edge of the viewport
-         up by --reveal-length; later items of a group start --reveal-stagger later. */
-      --reveal-offset: calc(var(--reveal-order, 0) * var(--reveal-stagger));
-      animation: reveal-up var(--reveal-ease) both;
-      animation-timeline: view();
-      animation-range: cover var(--reveal-offset) cover calc(var(--reveal-offset) + var(--reveal-length));
-    }
+  /* ---------- Reveal on enter ---------- */
+  .js-reveal .reveal {
+    transition:
+      opacity var(--reveal-duration) var(--ease-out),
+      transform var(--reveal-duration) var(--ease-out);
+    transition-delay: calc(var(--reveal-order, 0) * var(--reveal-stagger));
+  }
+
+  .js-reveal .reveal:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
   }
 }
