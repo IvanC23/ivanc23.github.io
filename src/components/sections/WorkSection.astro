@@ -1,19 +1,75 @@
 ---
-// TEMPORARY (M2): plain data list. Final design in M3.
+// Work: jobs as a timeline, newest first. One file per role in src/content/work/.
+import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
+import TimelineItem from '../TimelineItem.astro';
+import TagList from '../TagList.astro';
+import { getSite } from '../../lib/content';
 
+const site = await getSite();
 const entries = (await getCollection('work')).sort((a, b) => b.data.start.localeCompare(a.data.start));
 const items = await Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
 ---
 
-{
-  items.map(({ entry, Content }) => (
-    <article>
-      <h3>{entry.data.role} · {entry.data.company}</h3>
-      <p>{entry.data.location} · {entry.data.start} – {entry.data.end ?? 'Present'}</p>
-      <ul>{entry.data.highlights.map((h) => <li>{h}</li>)}</ul>
-      <p>{entry.data.tech.join(' · ')}</p>
-      <Content />
-    </article>
-  ))
-}
+<ol class="timeline" role="list">
+  {
+    items.map(({ entry, Content }) => {
+      const job = entry.data;
+      return (
+        <TimelineItem start={job.start} end={job.end} current={site.ui.present}>
+          <div class="head">
+            {job.logo && <Image class="logo" src={job.logo} alt="" width={96} height={96} />}
+            <div>
+              <h3>{job.role}</h3>
+              <p class="company">
+                {job.company} <span aria-hidden="true">·</span> {job.location}
+              </p>
+            </div>
+          </div>
+          <ul class="highlights">
+            {job.highlights.map((highlight) => (
+              <li>{highlight}</li>
+            ))}
+          </ul>
+          {entry.body?.trim() && (
+            <div class="prose">
+              <Content />
+            </div>
+          )}
+          <TagList items={job.tech} />
+        </TimelineItem>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .head :global(.logo) {
+    width: var(--space-7);
+    height: var(--space-7);
+    border-radius: var(--radius-sm);
+    object-fit: contain;
+  }
+
+  .company {
+    margin-top: var(--space-1);
+    color: var(--color-accent);
+    font-weight: var(--weight-medium);
+  }
+
+  .highlights {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-5);
+  }
+
+  .highlights li::marker {
+    color: var(--color-accent);
+  }
+</style>

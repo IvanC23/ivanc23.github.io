@@ -135,6 +135,25 @@ a:hover {
   padding-inline: var(--space-gutter);
 }
 
+/* Rendered Markdown from content files (bio, project descriptions, ...). */
+.prose {
+  max-width: var(--width-prose);
+  color: var(--color-text-muted);
+}
+
+.prose > * + * {
+  margin-top: var(--space-4);
+}
+
+.prose :is(strong, em) {
+  color: var(--color-text);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: var(--space-5);
+}
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html {

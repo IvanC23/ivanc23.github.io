@@ -1,0 +1,119 @@
+---
+// One entry of a vertical timeline (Work, Education): dates in a side column on wide screens,
+// above the content on small ones. Use inside <ol class="timeline" role="list">.
+import { formatDate } from '../lib/format';
+
+interface Props {
+  /** "YYYY" or "YYYY-MM". */
+  start: string;
+  /** "YYYY" or "YYYY-MM"; leave out for a current entry. */
+  end?: string;
+  /** Text shown when `end` is missing, e.g. "Present". */
+  current?: string;
+}
+
+const { start, end, current = '' } = Astro.props;
+const locale = Astro.currentLocale ?? 'en';
+// A single year range ("2021 – 2021") collapses to one value.
+const sameValue = end === start;
+---
+
+<li class="item">
+  <p class="when">
+    <time datetime={start}>{formatDate(start, locale)}</time>
+    {
+      !sameValue && (
+        <>
+          <span aria-hidden="true">–</span>
+          {end ? <time datetime={end}>{formatDate(end, locale)}</time> : <span>{current}</span>}
+        </>
+      )
+    }
+  </p>
+  <div class="body">
+    <slot />
+  </div>
+</li>
+
+<style>
+  .item {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    padding-bottom: var(--space-7);
+    padding-left: var(--space-6);
+  }
+
+  .item:last-child {
+    padding-bottom: 0;
+  }
+
+  /* Vertical line and dot. */
+  .item::before {
+    content: '';
+    position: absolute;
+    top: 0.6em;
+    bottom: 0;
+    left: calc(var(--space-2) - var(--border-width) / 2);
+    width: var(--border-width);
+    background: var(--color-border);
+  }
+
+  .item:last-child::before {
+    display: none;
+  }
+
+  .item::after {
+    content: '';
+    position: absolute;
+    top: 0.35em;
+    left: 0;
+    width: var(--space-4);
+    height: var(--space-4);
+    border: 3px solid var(--color-bg);
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+  }
+
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: start;
+    align-content: start;
+    gap: 0 var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-3);
+    max-width: var(--width-prose);
+  }
+
+  @media (min-width: 48rem) {
+    .item {
+      grid-template-columns: 11rem 1fr;
+      gap: var(--space-7);
+      padding-left: 0;
+    }
+
+    .when {
+      justify-content: flex-end;
+      white-space: nowrap;
+      padding-top: 0.2em;
+      text-align: right;
+    }
+
+    /* Line and dot move between the date column and the content. */
+    .item::before {
+      left: calc(11rem + var(--space-7) / 2 - var(--border-width) / 2);
+    }
+
+    .item::after {
+      left: calc(11rem + var(--space-7) / 2 - var(--space-4) / 2);
+    }
+  }
+</style>

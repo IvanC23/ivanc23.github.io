@@ -106,7 +106,7 @@
     --color-text: #101412; /* 17.9:1 on bg */
     --color-text-muted: #555f59; /* 6.4:1 on bg */
     --color-accent: #15803d; /* darker green: light green fails contrast on white (4.8:1 on bg) */
-    --color-accent-soft: rgb(134 239 172 / 0.35);
+    --color-accent-soft: rgb(134 239 172 / 0.18); /* keeps accent text on it >= 4.5:1 (active menu link) */
     --color-on-accent: #ffffff;
   }
 }

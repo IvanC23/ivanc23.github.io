@@ -20,3 +20,21 @@ ui:
   navLabel: Sections
   backToTop: Back to top
   footerNote: Built with Astro. No cookies, no tracking.
+  contactLabel: Contact
+  present: Present
+  techLabel: Technologies
+  teamOf: Team of
+  readMore: Read more
+  moreProjects: More projects
+  # Text of the project link buttons, one per link type.
+  links:
+    steam: Steam
+    github: GitHub
+    video: Video
+    paper: Paper
+    store: Store
+  thesis: Thesis
+  watchVideo: Watch video
+  skills: Skills
+  # Read by screen readers after links that open in a new tab.
+  newTab: opens in a new tab

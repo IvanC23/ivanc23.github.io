@@ -1,19 +1,58 @@
 ---
-// TEMPORARY (M2): plain data list. Final design in M3.
+// Education: degrees as a timeline, newest first. One file per entry in src/content/education/.
 import { getCollection, render } from 'astro:content';
+import TimelineItem from '../TimelineItem.astro';
+import { getSite } from '../../lib/content';
 
+const site = await getSite();
 const entries = (await getCollection('education')).sort((a, b) => b.data.start.localeCompare(a.data.start));
 const items = await Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
 ---
 
-{
-  items.map(({ entry, Content }) => (
-    <article>
-      <h3>{entry.data.degree} · {entry.data.institution}</h3>
-      <p>{entry.data.start} – {entry.data.end}</p>
-      {entry.data.thesis && <p>Thesis: {entry.data.thesis}</p>}
-      {entry.data.notes && <p>{entry.data.notes}</p>}
-      <Content />
-    </article>
-  ))
-}
+<ol class="timeline" role="list">
+  {
+    items.map(({ entry, Content }) => {
+      const edu = entry.data;
+      return (
+        <TimelineItem start={edu.start} end={edu.end}>
+          <div>
+            <h3>{edu.degree}</h3>
+            <p class="institution">{edu.institution}</p>
+          </div>
+          {edu.thesis && (
+            <p class="thesis">
+              <span class="label">{site.ui.thesis}</span> {edu.thesis}
+            </p>
+          )}
+          {edu.notes && <p class="notes">{edu.notes}</p>}
+          {entry.body?.trim() && (
+            <div class="prose">
+              <Content />
+            </div>
+          )}
+        </TimelineItem>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .institution {
+    margin-top: var(--space-1);
+    color: var(--color-accent);
+    font-weight: var(--weight-medium);
+  }
+
+  .label {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .notes {
+    color: var(--color-text-muted);
+  }
+</style>
