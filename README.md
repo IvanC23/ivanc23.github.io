@@ -12,6 +12,18 @@ Personal portfolio of Ivan Crusco. Static site built with [Astro](https://docs.a
 | `npm run build`    | Build the site to `./dist/`                    |
 | `npm run preview`  | Preview the build locally                      |
 
+## Deploy
+
+- Work on a `feature/*` branch from `dev`, open a pull request into `dev`. Every pull request into `dev` or
+  `main` runs the **PR check** workflow (`npm ci`, `npx astro check`, `npm run build`); merge only when it is green.
+- **Merging `dev` into `main` publishes the site**: the **Deploy to GitHub Pages** workflow builds it and
+  puts it online at https://ivanc23.github.io in a couple of minutes. It can also be re-run by hand:
+  Actions tab → *Deploy to GitHub Pages* → *Run workflow* (branch `main`).
+- Watch the runs in the repository's **Actions** tab, or on the pull request under *Checks*.
+  A red deploy leaves the previous version of the site online.
+- The Node version for CI and deploy is read from `.nvmrc`: change it only there.
+- Settings → Pages → Source must stay on **GitHub Actions**.
+
 ## Editing content
 
 All text on the site lives in `src/content/`. Code never needs to change to add or edit an entry.

@@ -1,0 +1,36 @@
+# Checks every pull request into dev or main: content validation, type check and a full build.
+# Nothing is deployed from here (see deploy.yml).
+name: PR check
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+# A new push to the same pull request cancels the run that is still going.
+concurrency:
+  group: pr-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc # same Node version as local development
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Check types and content
+        run: npx astro check
+
+      - name: Build
+        run: npm run build
