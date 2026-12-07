@@ -1,8 +1,16 @@
 ---
-// Hero: first block of the page. Final design in M3.
-import { getProfile } from '../../lib/content';
+// Hero: first block of the page. All text comes from src/content/profile/profile.yaml.
+import Icon, { type IconName } from '../Icon.astro';
+import ExternalLink from '../ExternalLink.astro';
+import { getProfile, getSite } from '../../lib/content';
 
 const profile = await getProfile();
+const site = await getSite();
+
+// Social links get a matching icon when their label is a known site; any other label gets a generic link icon,
+// so adding a new social in profile.yaml needs no code change.
+const knownIcons: Record<string, IconName> = { github: 'github', linkedin: 'linkedin' };
+const iconFor = (label: string): IconName => knownIcons[label.toLowerCase()] ?? 'link';
 ---
 
 <section id="top" class="hero" aria-labelledby="hero-title">
@@ -10,17 +18,43 @@ const profile = await getProfile();
     <p class="eyebrow">{profile.title}</p>
     <h1 id="hero-title">{profile.name}</h1>
     <p class="tagline">{profile.tagline}</p>
-    <p class="location">{profile.location}</p>
-    <ul class="contacts" role="list">
-      <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
-      {profile.socials.map((social) => <li><a href={social.url} rel="me">{social.label}</a></li>)}
+    <p class="location"><Icon name="pin" />{profile.location}</p>
+    <ul class="contacts" role="list" aria-label={site.ui.contactLabel}>
+      <li>
+        <a class="button primary" href={`mailto:${profile.email}`}><Icon name="mail" />{profile.email}</a>
+      </li>
+      {
+        profile.socials.map((social) => (
+          <li>
+            <ExternalLink class="button" href={social.url} rel="me noopener">
+              <Icon name={iconFor(social.label)} />
+              {social.label}
+            </ExternalLink>
+          </li>
+        ))
+      }
     </ul>
   </div>
 </section>
 
 <style>
   .hero {
-    padding-block: var(--space-9) var(--space-6);
+    position: relative;
+    isolation: isolate;
+    padding-block: var(--space-9) var(--space-4);
+    overflow-x: clip; /* glow may extend below, never sideways */
+  }
+
+  /* Soft accent glow behind the name. Decorative only. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: -40% -20% auto auto;
+    z-index: -1;
+    width: min(48rem, 120vw);
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, var(--color-accent-soft), transparent);
+    pointer-events: none;
   }
 
   .eyebrow {
@@ -40,6 +74,9 @@ const profile = await getProfile();
   }
 
   .location {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     margin-top: var(--space-4);
     color: var(--color-text-muted);
   }
@@ -47,7 +84,41 @@ const profile = await getProfile();
   .contacts {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
+    gap: var(--space-3);
     margin-top: var(--space-6);
+  }
+
+  .contacts :global(.button) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: 100%;
+    padding: var(--space-2) var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-full);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .contacts :global(.button:hover) {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .contacts :global(.button.primary) {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .contacts :global(.button.primary:hover) {
+    background: transparent;
+    color: var(--color-accent);
   }
 </style>

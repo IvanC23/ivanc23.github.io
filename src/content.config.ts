@@ -146,11 +146,40 @@ const site = defineCollection({
       )
       .min(1)
       .refine((list) => new Set(list.map((s) => s.id)).size === list.length, 'Each section id can appear only once'),
+    /** Interface texts used by the layout and the sections (never content). */
     ui: z.object({
       skipLink: z.string().min(1),
       navLabel: z.string().min(1),
       backToTop: z.string().min(1),
       footerNote: z.string().min(1),
+      /** Hero: accessible name of the contact links list. */
+      contactLabel: z.string().min(1),
+      /** Work: shown instead of the end date while a role is current. */
+      present: z.string().min(1),
+      /** Accessible name of every technology tag list. */
+      techLabel: z.string().min(1),
+      /** Projects: "Team of" + teamSize, e.g. "Team of 3". */
+      teamOf: z.string().min(1),
+      /** Projects: label of the expandable long description. */
+      readMore: z.string().min(1),
+      /** Projects: title above the compact list of non-featured projects. */
+      moreProjects: z.string().min(1),
+      /** Projects: text of each link button, one per key of `links` in a project file. */
+      links: z.object({
+        steam: z.string().min(1),
+        github: z.string().min(1),
+        video: z.string().min(1),
+        paper: z.string().min(1),
+        store: z.string().min(1),
+      }),
+      /** Education: label before the thesis title. */
+      thesis: z.string().min(1),
+      /** Side Projects: text of the video link. */
+      watchVideo: z.string().min(1),
+      /** About: title above the skill groups. */
+      skills: z.string().min(1),
+      /** Screen reader note added to links that open in a new tab. */
+      newTab: z.string().min(1),
     }),
   }),
 });

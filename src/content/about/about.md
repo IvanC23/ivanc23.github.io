@@ -7,9 +7,9 @@ skills:
   - label: Networking
     items: [Photon, Mirror]
   - label: Real-time & hardware
-    items: [Projection mapping (Millumin, MadMapper), Audio/video/lighting integration, Vulkan rendering]
+    items: ["Projection mapping (Millumin, MadMapper)", Audio/video/lighting integration, Vulkan rendering]
   - label: Tools
-    items: [Git (Fork, SourceTree), Rider, Blender, Unreal Engine 5]
+    items: ["Git (Fork, SourceTree)", Rider, Blender, Unreal Engine 5]
   - label: Languages
     items: [Italian (native), English (B2), Spanish (basic)]
 ---
