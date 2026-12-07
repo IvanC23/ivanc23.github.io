@@ -77,12 +77,22 @@
   --focus-ring: 2px solid var(--color-focus);
   --focus-offset: 3px;
 
-  /* ---------- Motion (used from M4; zeroed for reduced motion in global.css) ---------- */
+  /* ---------- Motion (zeroed for reduced motion in global.css; reveal effects in motion.css) ---------- */
   --duration-fast: 150ms;
   --duration-base: 250ms;
   --duration-slow: 600ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Scroll reveal: how far an element rises while it fades in. */
+  --reveal-distance: 1.5rem;
+  /* Scroll reveal: how much scrolling (after the element's top enters the viewport) the reveal takes. */
+  --reveal-length: 9rem;
+  /* Scroll reveal: extra scrolling before the next element of a group starts (gallery columns, card text). */
+  --reveal-stagger: 2.5rem;
+  /* Hero entrance on page load: delay between one line and the next. */
+  --hero-stagger: 90ms;
+  /* Header: scrolling over which its background and border fade in. */
+  --header-solid-after: 4rem;
 
   /* ---------- Layers ---------- */
   --z-header: 10;

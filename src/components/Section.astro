@@ -13,7 +13,7 @@ const titleId = `${id}-title`;
 
 <section id={id} class="section" aria-labelledby={titleId}>
   <div class="container">
-    <h2 id={titleId} class="title">{label}</h2>
+    <h2 id={titleId} class="title reveal">{label}</h2>
     <slot />
   </div>
 </section>
@@ -36,5 +36,21 @@ const titleId = `${id}-title`;
     margin-bottom: var(--space-4);
     border-radius: var(--radius-full);
     background: var(--color-accent);
+    transform-origin: left;
+  }
+
+  /* Motion: the accent mark grows while the title reveals (see src/styles/motion.css). */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .title {
+        view-timeline-name: --section-title;
+      }
+
+      .title::before {
+        animation: reveal-grow var(--ease-out) both;
+        animation-timeline: --section-title;
+        animation-range: cover var(--reveal-stagger) cover calc(var(--reveal-stagger) + var(--reveal-length));
+      }
+    }
   }
 </style>

@@ -16,7 +16,7 @@ const entries = (await getCollection('side')).sort(
 <ul class="gallery" role="list">
   {
     entries.map((entry) => (
-      <li>
+      <li class="reveal">
         <figure class="item">
           <div class="thumb">
             <Image
@@ -49,6 +49,29 @@ const entries = (await getCollection('side')).sort(
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
     gap: var(--space-6) var(--space-5);
+  }
+
+  /* Motion: items of the same row reveal one column after the other (see src/styles/motion.css).
+     The column count comes from auto-fill, so these breakpoints approximate it: an item in an
+     unexpected column only starts a little earlier or later. */
+  @media (min-width: 40rem) {
+    .gallery > li:nth-child(2n) {
+      --reveal-order: 1;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .gallery > li:nth-child(n) {
+      --reveal-order: 0;
+    }
+
+    .gallery > li:nth-child(3n + 2) {
+      --reveal-order: 1;
+    }
+
+    .gallery > li:nth-child(3n) {
+      --reveal-order: 2;
+    }
   }
 
   .thumb {

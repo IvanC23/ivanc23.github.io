@@ -18,7 +18,7 @@ const locale = Astro.currentLocale ?? 'en';
 const sameValue = end === start;
 ---
 
-<li class="item">
+<li class="item reveal">
   <p class="when">
     <time datetime={start}>{formatDate(start, locale)}</time>
     {
@@ -114,6 +114,21 @@ const sameValue = end === start;
 
     .item::after {
       left: calc(11rem + var(--space-7) / 2 - var(--space-4) / 2);
+    }
+  }
+
+  /* Motion: the dot pops in while the entry reveals (see src/styles/motion.css). */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .item {
+        view-timeline-name: --timeline-item;
+      }
+
+      .item::after {
+        animation: reveal-pop var(--ease-out) both;
+        animation-timeline: --timeline-item;
+        animation-range: cover var(--reveal-stagger) cover calc(var(--reveal-stagger) + var(--reveal-length));
+      }
     }
   }
 </style>
