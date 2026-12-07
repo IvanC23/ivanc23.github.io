@@ -1,0 +1,17 @@
+---
+// Link to another site: opens in a new tab and tells screen reader users so.
+import { getSite } from '../lib/content';
+
+interface Props {
+  href: string;
+  class?: string;
+  rel?: string;
+}
+
+const { href, class: className, rel = 'noopener' } = Astro.props;
+const site = await getSite();
+---
+
+<a href={href} class={className} target="_blank" rel={rel}
+  ><slot /><span class="visually-hidden"> ({site.ui.newTab})</span></a
+>

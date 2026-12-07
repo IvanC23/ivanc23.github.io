@@ -1,0 +1,56 @@
+---
+// Shared wrapper for every page section: anchor id, title and consistent spacing.
+interface Props {
+  /** Anchor id, from src/content/site/site.yaml. */
+  id: string;
+  /** Section title shown on the page and in the menu. */
+  label: string;
+}
+
+const { id, label } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<section id={id} class="section" aria-labelledby={titleId}>
+  <div class="container">
+    <h2 id={titleId} class="title reveal">{label}</h2>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-top: var(--space-section);
+  }
+
+  .title {
+    margin-bottom: var(--space-6);
+  }
+
+  /* Small accent mark before every section title. */
+  .title::before {
+    content: '';
+    display: block;
+    width: var(--space-6);
+    height: 3px;
+    margin-bottom: var(--space-4);
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    transform-origin: left;
+  }
+
+  /* Motion: the accent mark grows while the title reveals (see src/styles/motion.css). */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .title {
+        view-timeline-name: --section-title;
+      }
+
+      .title::before {
+        animation: reveal-grow var(--ease-out) both;
+        animation-timeline: --section-title;
+        animation-range: cover var(--reveal-stagger) cover calc(var(--reveal-stagger) + var(--reveal-length));
+      }
+    }
+  }
+</style>

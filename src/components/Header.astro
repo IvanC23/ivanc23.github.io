@@ -1,0 +1,189 @@
+---
+import { getProfile, getSite, getVisibleSections } from '../lib/content';
+
+const profile = await getProfile();
+const site = await getSite();
+const sections = await getVisibleSections();
+---
+
+<header class="site-header">
+  <div class="container inner">
+    <a class="brand" href="#top">{profile.name}</a>
+    <nav class="nav" aria-label={site.ui.navLabel} data-nav>
+      <ul role="list">
+        {
+          sections.map((section) => (
+            <li>
+              <a href={`#${section.id}`} data-nav-link>
+                {section.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    min-height: var(--header-height);
+    display: flex;
+    align-items: center;
+  }
+
+  /* Translucent background and bottom border, on their own layer so motion can fade them (opacity only). */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+    border-bottom: var(--border-width) solid var(--color-border);
+    backdrop-filter: blur(12px);
+  }
+
+  /* Motion: at the very top of the page the header is see-through; background and border fade in
+     over the first --header-solid-after of scrolling. Without support or with reduced motion they are always on. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .site-header::before {
+        /* Longhands on purpose: with `animation: fade-in linear both` the CSS minifier folds the timeline
+           into the shorthand, which browsers reject. */
+        animation-name: fade-in;
+        animation-fill-mode: both;
+        animation-timeline: scroll();
+        animation-range: 0 var(--header-solid-after);
+      }
+    }
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--space-6);
+  }
+
+  .brand {
+    padding-block: var(--space-3);
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav {
+    /* Small screens: the menu is its own row and scrolls sideways if it doesn't fit. */
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--space-gutter));
+    padding-inline: var(--space-gutter);
+    width: calc(100% + 2 * var(--space-gutter));
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav ul {
+    display: flex;
+    gap: var(--space-1);
+    padding-bottom: var(--space-2);
+  }
+
+  .nav a {
+    display: block;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .nav a:hover {
+    color: var(--color-text);
+  }
+
+  /* Current section, set by the script below while scrolling. */
+  .nav a[aria-current='location'] {
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  @media (min-width: 48rem) {
+    .inner {
+      flex-wrap: nowrap;
+    }
+
+    .nav {
+      width: auto;
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow: visible;
+    }
+
+    .nav ul {
+      padding-bottom: 0;
+    }
+  }
+</style>
+
+<script>
+  // Highlights the menu link of the section currently in view.
+  // Progressive enhancement: without JavaScript the links work, just without the highlight.
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')];
+  const sections = links
+    .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+    .filter((el): el is HTMLElement => el !== null);
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function setActive(id: string | null) {
+    for (const link of links) {
+      const isActive = id !== null && link.hash === `#${id}`;
+      if (isActive) {
+        link.setAttribute('aria-current', 'location');
+        // On small screens keep the active link visible in the scrollable menu (horizontal only).
+        if (nav && nav.scrollWidth > nav.clientWidth) {
+          nav.scrollTo({
+            left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2,
+            behavior: reducedMotion.matches ? 'auto' : 'smooth',
+          });
+        }
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+  }
+
+  if (nav && sections.length > 0 && 'IntersectionObserver' in window) {
+    const visible = new Set<string>();
+    // A section is "current" when it crosses a thin band just above the middle of the viewport.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        const current = sections.find((section) => visible.has(section.id));
+        setActive(current ? current.id : null);
+      },
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
+    sections.forEach((section) => observer.observe(section));
+  }
+</script>

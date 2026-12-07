@@ -1,0 +1,40 @@
+# Page sections, in display order. The same list builds the header menu.
+# - Reorder: move the lines.
+# - Hide a section without deleting its content: add `hidden: true`.
+# - `id` must be one of the ids in src/sections.ts (it is also the #anchor in the URL).
+sections:
+  - id: work
+    label: Work
+  - id: projects
+    label: Projects
+  - id: education
+    label: Education
+  - id: side-projects
+    label: Side Projects
+  - id: about
+    label: About
+
+# Small interface texts.
+ui:
+  skipLink: Skip to content
+  navLabel: Sections
+  backToTop: Back to top
+  footerNote: Built with Astro. No cookies, no tracking.
+  contactLabel: Contact
+  present: Present
+  techLabel: Technologies
+  teamOf: Team of
+  readMore: Read more
+  moreProjects: More projects
+  # Text of the project link buttons, one per link type.
+  links:
+    steam: Steam
+    github: GitHub
+    video: Video
+    paper: Paper
+    store: Store
+  thesis: Thesis
+  watchVideo: Watch video
+  skills: Skills
+  # Read by screen readers after links that open in a new tab.
+  newTab: opens in a new tab

@@ -1,0 +1,122 @@
+/*
+ * Design tokens: the only place where colors, type, spacing and motion values are defined.
+ * Components use these variables and never hardcode values.
+ *
+ * Theme: dark by default, light when the system asks for it (prefers-color-scheme).
+ * All text/background pairs meet WCAG AA (>= 4.5:1) in both themes.
+ */
+
+:root {
+  color-scheme: dark light;
+
+  /* ---------- Color: dark theme (default) ---------- */
+  --color-bg: #0d1110;
+  --color-surface: #151a18;
+  --color-border: #2a322e;
+  --color-text: #e9eeeb; /* 16.2:1 on bg */
+  --color-text-muted: #9ba59f; /* 7.5:1 on bg */
+  --color-accent: #86efac; /* light green, 13.5:1 on bg */
+  --color-accent-soft: rgb(134 239 172 / 0.12); /* tinted backgrounds, never under text alone */
+  --color-on-accent: #0d1110; /* text on an accent-filled background */
+  --color-focus: var(--color-accent);
+
+  /* ---------- Typography ---------- */
+  /* --font-display and --font-body come from the `fonts` setting in astro.config.mjs. */
+  --font-heading: var(--font-display), system-ui, sans-serif;
+  --font-text: var(--font-body), system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Fluid type scale: min size at 360px viewport, max size at 1280px. */
+  --text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.85rem + 0.11vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.97rem + 0.13vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.07rem + 0.24vw, 1.25rem);
+  --text-xl: clamp(1.375rem, 1.26rem + 0.49vw, 1.625rem);
+  --text-2xl: clamp(1.75rem, 1.5rem + 1.09vw, 2.375rem);
+  --text-3xl: clamp(2.25rem, 1.75rem + 2.17vw, 3.5rem);
+  --text-4xl: clamp(2.75rem, 1.9rem + 3.7vw, 4.875rem);
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-normal: 1.6;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.08em;
+
+  /* ---------- Spacing (4px base) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  /* Vertical rhythm between page sections, fluid. */
+  --space-section: clamp(4rem, 2.5rem + 6.5vw, 8rem);
+  /* Horizontal page padding, fluid. */
+  --space-gutter: clamp(1rem, 0.5rem + 2.2vw, 2.5rem);
+
+  /* ---------- Layout ---------- */
+  --width-content: 72rem; /* max width of the page column */
+  --width-prose: 42rem; /* comfortable line length for paragraphs */
+  --header-height: 6.25rem; /* sticky header (two rows on small screens); anchors land below it */
+
+  /* ---------- Shape ---------- */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-full: 999px;
+  --border-width: 1px;
+  --focus-ring: 2px solid var(--color-focus);
+  --focus-offset: 3px;
+
+  /* ---------- Motion (zeroed for reduced motion in global.css; reveal effects in motion.css) ---------- */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 600ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Scroll reveal: how far an element rises while it fades in. */
+  --reveal-distance: 1.5rem;
+  /* Scroll reveal: how much scrolling (after the element's top enters the viewport) the reveal takes. */
+  --reveal-length: 9rem;
+  /* Scroll reveal: extra scrolling before the next element of a group starts (gallery columns, card text). */
+  --reveal-stagger: 2.5rem;
+  /* Hero entrance on page load: delay between one line and the next. */
+  --hero-stagger: 90ms;
+  /* Header: scrolling over which its background and border fade in. */
+  --header-solid-after: 4rem;
+
+  /* ---------- Layers ---------- */
+  --z-header: 10;
+  --z-skip-link: 20;
+}
+
+/* ---------- Layout: wider screens ---------- */
+@media (min-width: 48rem) {
+  :root {
+    --header-height: 4rem; /* single-row header */
+  }
+}
+
+/* ---------- Color: light theme ---------- */
+/* The two --color-bg values are repeated in BaseLayout.astro <meta name="theme-color">: keep them in sync. */
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-bg: #fafbfa;
+    --color-surface: #ffffff;
+    --color-border: #d9dfdb;
+    --color-text: #101412; /* 17.9:1 on bg */
+    --color-text-muted: #555f59; /* 6.4:1 on bg */
+    --color-accent: #15803d; /* darker green: light green fails contrast on white (4.8:1 on bg) */
+    --color-accent-soft: rgb(134 239 172 / 0.18); /* keeps accent text on it >= 4.5:1 (active menu link) */
+    --color-on-accent: #ffffff;
+  }
+}

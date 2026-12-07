@@ -1,16 +1,38 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import Hero from '../components/sections/Hero.astro';
+import WorkSection from '../components/sections/WorkSection.astro';
+import ProjectsSection from '../components/sections/ProjectsSection.astro';
+import EducationSection from '../components/sections/EducationSection.astro';
+import SideProjectsSection from '../components/sections/SideProjectsSection.astro';
+import AboutSection from '../components/sections/AboutSection.astro';
+import { getVisibleSections } from '../lib/content';
+import type { SectionId } from '../sections';
+
+// One component per section id. `satisfies` makes the build fail if an id in src/sections.ts has no component.
+const sectionComponents = {
+  work: WorkSection,
+  projects: ProjectsSection,
+  education: EducationSection,
+  'side-projects': SideProjectsSection,
+  about: AboutSection,
+} satisfies Record<SectionId, unknown>;
+
+// Order, labels and visibility come from src/content/site/site.yaml.
+const sections = await getVisibleSections();
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  <Hero />
+  {
+    sections.map((section) => {
+      const Component = sectionComponents[section.id];
+      return (
+        <Section id={section.id} label={section.label}>
+          <Component />
+        </Section>
+      );
+    })
+  }
+</BaseLayout>

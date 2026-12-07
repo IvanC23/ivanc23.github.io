@@ -1,43 +1,100 @@
-# Astro Starter Kit: Minimal
+# ivanc23.github.io
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Personal portfolio of Ivan Crusco. Static site built with [Astro](https://docs.astro.build), deployed to GitHub Pages.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Commands
 
-## 🚀 Project Structure
+| Command            | Action                                         |
+| :----------------- | :--------------------------------------------- |
+| `npm ci`           | Install dependencies                           |
+| `npm run dev`      | Start the dev server at `localhost:4321`       |
+| `npx astro check`  | Type check and validate all content            |
+| `npm run build`    | Build the site to `./dist/`                    |
+| `npm run preview`  | Preview the build locally                      |
 
-Inside of your Astro project, you'll see the following folders and files:
+## Deploy
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+- Work on a `feature/*` branch from `dev`, open a pull request into `dev`. Every pull request into `dev` or
+  `main` runs the **PR check** workflow (`npm ci`, `npx astro check`, `npm run build`); merge only when it is green.
+- **Merging `dev` into `main` publishes the site**: the **Deploy to GitHub Pages** workflow builds it and
+  puts it online at https://ivanc23.github.io in a couple of minutes. It can also be re-run by hand:
+  Actions tab → *Deploy to GitHub Pages* → *Run workflow* (branch `main`).
+- Watch the runs in the repository's **Actions** tab, or on the pull request under *Checks*.
+  A red deploy leaves the previous version of the site online.
+- The Node version for CI and deploy is read from `.nvmrc`: change it only there.
+- Settings → Pages → Source must stay on **GitHub Actions**.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Editing content
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+All text on the site lives in `src/content/`. Code never needs to change to add or edit an entry.
+The fields of every collection are defined (with comments) in `src/content.config.ts`.
+If a required field is missing or wrong, `npx astro check` and `npm run build` fail with a message that
+names the file and the field.
 
-Any static assets, like images, can be placed in the `public/` directory.
+| Folder                 | What it is                    | One entry =                        |
+| :--------------------- | :---------------------------- | :--------------------------------- |
+| `profile/profile.yaml` | Name, title, contacts (Hero)  | single file, edit in place         |
+| `work/`                | Jobs, newest first            | one `.md` file                     |
+| `projects/`            | Projects (featured + others)  | one `.md` file + its cover image   |
+| `education/`           | Degrees, thesis, awards       | one `.md` file                     |
+| `side/`                | Blender / Unreal / course work | one `.md` file + its image        |
+| `about/about.md`       | Bio (body) + skill groups     | single file, edit in place         |
+| `site/site.yaml`       | Section order, menu labels, small interface texts | single file, edit in place |
 
-## 🧞 Commands
+### Reorder, rename or hide a section
 
-All commands are run from the root of the project, from a terminal:
+Edit `src/content/site/site.yaml`: the order of the list is the order on the page and in the menu,
+`label` is the title, `hidden: true` hides a section without deleting its content.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+### Add an entry in three steps
 
-## 👀 Want to learn more?
+1. Copy an existing file in the same folder and rename it (the file name becomes the entry id,
+   use lowercase-with-dashes, e.g. `paradox.md`).
+2. Put its image, if any, **next to the `.md` file** and point to it with a relative path,
+   e.g. `cover: ./paradox.jpg`. Keep images under 2 MB. Always fill the matching `...Alt` text.
+3. Edit the fields between the `---` lines and the text below them. Run `npx astro check`.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Conventions:
+
+- Work dates are `YYYY-MM` (e.g. `2024-09`). Leave `end` out of a work entry while the role is current.
+  Education dates may also be just the year, in quotes (e.g. `"2021"`).
+- Projects: `featured: true` gives it a large card (one per row, cover on the side); the others go in the
+  compact "More projects" list. `order` sorts both (lower first, then newest).
+- `summary` is at most 160 characters and is always shown. The text below the `---` of a project appears only
+  on featured cards, inside "Read more"; leave it empty if there is nothing more to say.
+- Work and Education: the text below the `---` is shown under the entry. Side Projects: it is a private note,
+  not shown (the grid shows image, title, tool, year and the video link).
+- Lists written as `[a, b, c]`: put quotes around any item that contains a comma,
+  e.g. `["Git (Fork, SourceTree)", Rider]`, otherwise it is split in two.
+- Socials in `profile.yaml`: labels `GitHub` and `LinkedIn` get their icon, any other label a generic link icon.
+- Interface words (Present, Read more, link button texts, ...) are in `site/site.yaml` under `ui`.
+- Videos are links (YouTube/Vimeo), never committed files.
+- Markdown stays plain: no MDX, no components inside content files.
+
+### Add a new section
+
+1. Content: create `src/content/<name>/` with one file, and add a collection for it in
+   `src/content.config.ts` (copy a similar one, then list it in `collections`).
+2. Id: add the section id (the `#anchor`, e.g. `talks`) to `src/sections.ts`.
+3. Component: create `src/components/sections/<Name>Section.astro` (copy a similar one) and register it
+   in `sectionComponents` in `src/pages/index.astro`. The build fails if an id has no component.
+4. Menu: add `- id: talks` and its `label` to `src/content/site/site.yaml`, where you want it in the order.
+
+## Styling
+
+- Design tokens (colors, type scale, spacing, motion) live only in `src/styles/tokens.css`.
+  Dark theme is the default; the light theme follows the system setting.
+- Base styles are in `src/styles/global.css`; each component keeps its own scoped `<style>`.
+- Fonts are set in `astro.config.mjs` (`fonts`): change the `name` to switch font, nothing else changes.
+
+### Motion
+
+- Scroll reveals and the hero entrance live in `src/styles/motion.css`; their distances and timings are
+  tokens in `tokens.css` (`--reveal-*`, `--hero-stagger`, `--header-solid-after`).
+- Add `class="reveal"` to an element to make it fade in and rise as it scrolls into view;
+  `style="--reveal-order: 1"` (2, 3, ...) starts it a little after its siblings.
+- Pure CSS, no JavaScript. Browsers without scroll-driven animations (e.g. Firefox) and visitors with
+  reduced motion see everything at once, without movement. New content entries are animated automatically.
+- Animate only `opacity` and `transform`. In component styles write `animation-timeline` with longhands
+  (`animation-name`, ...) or a `var()` in the `animation` shorthand: otherwise the build minifier folds the
+  timeline into the shorthand and browsers ignore the whole animation.

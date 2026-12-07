@@ -1,0 +1,63 @@
+---
+import { getProfile, getSite } from '../lib/content';
+
+const profile = await getProfile();
+const site = await getSite();
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container inner">
+    <p class="copyright">© {year} {profile.name}</p>
+    <ul class="links" role="list">
+      {
+        profile.socials.map((social) => (
+          <li>
+            <a href={social.url} rel="me noopener" target="_blank">
+              {social.label}
+            </a>
+          </li>
+        ))
+      }
+      <li><a href="#top">{site.ui.backToTop}</a></li>
+    </ul>
+    <p class="note">{site.ui.footerNote}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-section);
+    padding-block: var(--space-7);
+    border-top: var(--border-width) solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+  }
+
+  .links a {
+    color: var(--color-text-muted);
+  }
+
+  .links a:hover {
+    color: var(--color-accent);
+  }
+
+  .note {
+    flex-basis: 100%;
+    font-size: var(--text-xs);
+  }
+</style>
