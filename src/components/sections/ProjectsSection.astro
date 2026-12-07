@@ -77,18 +77,19 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
                   ))}
                 </ul>
               )}
-              {entry.body?.trim() && (
-                <details class="more">
-                  <summary>
-                    <Icon name="chevron" class="chevron" />
-                    {site.ui.readMore}
-                  </summary>
-                  <div class="prose">
-                    <Content />
-                  </div>
-                </details>
-              )}
             </div>
+            {/* Full width under cover and text, so a long body never leaves an empty column. */}
+            {entry.body?.trim() && (
+              <details class="more">
+                <summary>
+                  <Icon name="chevron" class="chevron" />
+                  {site.ui.readMore}
+                </summary>
+                <div class="prose">
+                  <Content />
+                </div>
+              </details>
+            )}
           </article>
         </li>
       ))}
@@ -143,7 +144,7 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
 
   .card {
     display: grid;
-    overflow: clip; /* not hidden: lets the cover stay sticky */
+    overflow: clip;
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
@@ -179,18 +180,22 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
   /* Cover on the left (about 60%), text on the right. */
   @media (min-width: 56rem) {
     .card {
-      grid-template-columns: 3fr 2fr;
+      /* minmax(0, …): the stretched cover must not widen its column through its aspect ratio. */
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     }
 
+    /* The cover fills the height of its row, even when the text column is taller. */
     .media {
-      align-self: start;
-      /* While "Read more" is open, the cover follows the text. */
-      position: sticky;
-      top: var(--header-height);
+      align-self: stretch;
     }
 
-    .body {
+    .body,
+    .more {
       padding: var(--space-6);
+    }
+
+    .more {
+      padding-block: var(--space-4);
     }
   }
 
@@ -240,7 +245,13 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
     color: var(--color-on-accent);
   }
 
-  /* ---------- Read more ---------- */
+  /* ---------- Read more: a full-width row at the bottom of the card ---------- */
+  .more {
+    grid-column: 1 / -1;
+    padding: var(--space-4) var(--space-5);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
   .more summary {
     display: inline-flex;
     align-items: center;
@@ -270,7 +281,8 @@ const metaOf = (entry: CollectionEntry<'projects'>) =>
   }
 
   .more .prose {
-    margin-top: var(--space-3);
+    max-width: var(--width-prose);
+    margin-top: var(--space-4);
   }
 
   /* ---------- Other projects: compact list ---------- */
