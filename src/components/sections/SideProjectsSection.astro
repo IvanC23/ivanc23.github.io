@@ -1,0 +1,20 @@
+---
+// TEMPORARY (M2): plain data list. Final design in M3.
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+
+const entries = (await getCollection('side')).sort((a, b) => b.data.year - a.data.year);
+const items = await Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
+---
+
+{
+  items.map(({ entry, Content }) => (
+    <article>
+      <h3>{entry.data.title}</h3>
+      <Image src={entry.data.image} alt={entry.data.imageAlt} width={640} />
+      <p>{entry.data.tool} · {entry.data.year}</p>
+      {entry.data.video && <p><a href={entry.data.video}>Video</a></p>}
+      <Content />
+    </article>
+  ))
+}

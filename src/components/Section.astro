@@ -1,0 +1,40 @@
+---
+// Shared wrapper for every page section: anchor id, title and consistent spacing.
+interface Props {
+  /** Anchor id, from src/content/site/site.yaml. */
+  id: string;
+  /** Section title shown on the page and in the menu. */
+  label: string;
+}
+
+const { id, label } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<section id={id} class="section" aria-labelledby={titleId}>
+  <div class="container">
+    <h2 id={titleId} class="title">{label}</h2>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-top: var(--space-section);
+  }
+
+  .title {
+    margin-bottom: var(--space-6);
+  }
+
+  /* Small accent mark before every section title. */
+  .title::before {
+    content: '';
+    display: block;
+    width: var(--space-6);
+    height: 3px;
+    margin-bottom: var(--space-4);
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+// TEMPORARY (M2): plain data list. Final design in M3.
+import { getEntry, render } from 'astro:content';
+
+const about = await getEntry('about', 'about');
+if (!about) throw new Error('Missing src/content/about/about.md');
+const { Content } = await render(about);
+---
+
+<Content />
+{
+  about.data.skills.map((group) => (
+    <>
+      <h3>{group.label}</h3>
+      <ul>{group.items.map((item) => <li>{item}</li>)}</ul>
+    </>
+  ))
+}

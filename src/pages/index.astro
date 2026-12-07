@@ -1,133 +1,38 @@
 ---
-// TEMPORARY (M1): unstyled dump of every content collection, to verify the content model.
-// Replaced by the real layout and sections in M2/M3.
-import { Image } from 'astro:assets';
-import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import Hero from '../components/sections/Hero.astro';
+import WorkSection from '../components/sections/WorkSection.astro';
+import ProjectsSection from '../components/sections/ProjectsSection.astro';
+import EducationSection from '../components/sections/EducationSection.astro';
+import SideProjectsSection from '../components/sections/SideProjectsSection.astro';
+import AboutSection from '../components/sections/AboutSection.astro';
+import { getVisibleSections } from '../lib/content';
+import type { SectionId } from '../sections';
 
-const profile = await getEntry('profile', 'profile');
-const about = await getEntry('about', 'about');
-if (!profile || !about) throw new Error('Missing src/content/profile/profile.yaml or src/content/about/about.md');
+// One component per section id. `satisfies` makes the build fail if an id in src/sections.ts has no component.
+const sectionComponents = {
+  work: WorkSection,
+  projects: ProjectsSection,
+  education: EducationSection,
+  'side-projects': SideProjectsSection,
+  about: AboutSection,
+} satisfies Record<SectionId, unknown>;
 
-const byNewest = <T extends { data: { start: string } }>(a: T, b: T) => b.data.start.localeCompare(a.data.start);
-
-const work = (await getCollection('work')).sort(byNewest);
-const education = (await getCollection('education')).sort(byNewest);
-const projects = (await getCollection('projects')).sort(
-  (a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.order - b.data.order,
-);
-const side = (await getCollection('side')).sort((a, b) => b.data.year - a.data.year);
-
-type MarkdownEntry = CollectionEntry<'work' | 'projects' | 'education' | 'side'>;
-const renderAll = async <T extends MarkdownEntry>(entries: T[]) =>
-  Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
-
-const projectsRendered = await renderAll(projects);
-const sideRendered = await renderAll(side);
-const workRendered = await renderAll(work);
-const educationRendered = await renderAll(education);
-const { Content: AboutBody } = await render(about);
+// Order, labels and visibility come from src/content/site/site.yaml.
+const sections = await getVisibleSections();
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="robots" content="noindex" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Content model preview (M1)</title>
-  </head>
-  <body>
-    <main>
-      <h1>Content model preview (M1)</h1>
-
-      <section>
-        <h2>profile</h2>
-        <dl>
-          <dt>name</dt><dd>{profile.data.name}</dd>
-          <dt>title</dt><dd>{profile.data.title}</dd>
-          <dt>tagline</dt><dd>{profile.data.tagline}</dd>
-          <dt>location</dt><dd>{profile.data.location}</dd>
-          <dt>email</dt><dd><a href={`mailto:${profile.data.email}`}>{profile.data.email}</a></dd>
-          <dt>socials</dt>
-          <dd>
-            <ul>{profile.data.socials.map((s) => <li><a href={s.url}>{s.label}</a></li>)}</ul>
-          </dd>
-        </dl>
-      </section>
-
-      <section>
-        <h2>work ({work.length})</h2>
-        {workRendered.map(({ entry, Content }) => (
-          <article>
-            <h3>{entry.data.role} · {entry.data.company}</h3>
-            <p>{entry.data.location} · {entry.data.start} – {entry.data.end ?? 'Present'}</p>
-            <ul>{entry.data.highlights.map((h) => <li>{h}</li>)}</ul>
-            <p>tech: {entry.data.tech.join(', ')}</p>
-            {entry.data.logo && <Image src={entry.data.logo} alt={`${entry.data.company} logo`} width={64} />}
-            <Content />
-          </article>
-        ))}
-      </section>
-
-      <section>
-        <h2>projects ({projects.length})</h2>
-        {projectsRendered.map(({ entry, Content }) => (
-          <article>
-            <h3>{entry.data.title} {entry.data.featured && '(featured)'}</h3>
-            <Image src={entry.data.cover} alt={entry.data.coverAlt} width={480} />
-            <p>{entry.data.summary}</p>
-            <p>
-              role: {entry.data.role} · year: {entry.data.year}
-              {entry.data.teamSize && ` · team: ${entry.data.teamSize}`} · order: {entry.data.order}
-            </p>
-            <p>tech: {entry.data.tech.join(', ')}</p>
-            {entry.data.award && <p>award: {entry.data.award}</p>}
-            <ul>
-              {Object.entries(entry.data.links).map(([label, url]) => (
-                <li><a href={url}>{label}</a></li>
-              ))}
-            </ul>
-            <Content />
-          </article>
-        ))}
-      </section>
-
-      <section>
-        <h2>education ({education.length})</h2>
-        {educationRendered.map(({ entry, Content }) => (
-          <article>
-            <h3>{entry.data.degree} · {entry.data.institution}</h3>
-            <p>{entry.data.start} – {entry.data.end}</p>
-            {entry.data.thesis && <p>thesis: {entry.data.thesis}</p>}
-            {entry.data.notes && <p>notes: {entry.data.notes}</p>}
-            <Content />
-          </article>
-        ))}
-      </section>
-
-      <section>
-        <h2>side ({side.length})</h2>
-        {sideRendered.map(({ entry, Content }) => (
-          <article>
-            <h3>{entry.data.title} · {entry.data.tool} · {entry.data.year}</h3>
-            <Image src={entry.data.image} alt={entry.data.imageAlt} width={480} />
-            {entry.data.video && <p><a href={entry.data.video}>video</a></p>}
-            {entry.data.model && <p>model: {entry.data.model}</p>}
-            <Content />
-          </article>
-        ))}
-      </section>
-
-      <section>
-        <h2>about</h2>
-        <AboutBody />
-        {about.data.skills.map((group) => (
-          <>
-            <h3>{group.label}</h3>
-            <ul>{group.items.map((item) => <li>{item}</li>)}</ul>
-          </>
-        ))}
-      </section>
-    </main>
-  </body>
-</html>
+<BaseLayout>
+  <Hero />
+  {
+    sections.map((section) => {
+      const Component = sectionComponents[section.id];
+      return (
+        <Section id={section.id} label={section.label}>
+          <Component />
+        </Section>
+      );
+    })
+  }
+</BaseLayout>

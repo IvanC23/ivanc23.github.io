@@ -27,6 +27,12 @@ names the file and the field.
 | `education/`           | Degrees, thesis, awards       | one `.md` file                     |
 | `side/`                | Blender / Unreal / course work | one `.md` file + its image        |
 | `about/about.md`       | Bio (body) + skill groups     | single file, edit in place         |
+| `site/site.yaml`       | Section order, menu labels, small interface texts | single file, edit in place |
+
+### Reorder, rename or hide a section
+
+Edit `src/content/site/site.yaml`: the order of the list is the order on the page and in the menu,
+`label` is the title, `hidden: true` hides a section without deleting its content.
 
 ### Add an entry in three steps
 
@@ -45,8 +51,18 @@ Conventions:
 - Videos are links (YouTube/Vimeo), never committed files.
 - Markdown stays plain: no MDX, no components inside content files.
 
-### Add a new kind of content (a new section)
+### Add a new section
 
-1. Create the folder in `src/content/<name>/` with one sample file.
-2. Add a collection for it in `src/content.config.ts` (copy a similar one) and list it in `collections`.
-3. Render it in a page or section component with `getCollection('<name>')`.
+1. Content: create `src/content/<name>/` with one file, and add a collection for it in
+   `src/content.config.ts` (copy a similar one, then list it in `collections`).
+2. Id: add the section id (the `#anchor`, e.g. `talks`) to `src/sections.ts`.
+3. Component: create `src/components/sections/<Name>Section.astro` (copy a similar one) and register it
+   in `sectionComponents` in `src/pages/index.astro`. The build fails if an id has no component.
+4. Menu: add `- id: talks` and its `label` to `src/content/site/site.yaml`, where you want it in the order.
+
+## Styling
+
+- Design tokens (colors, type scale, spacing, motion) live only in `src/styles/tokens.css`.
+  Dark theme is the default; the light theme follows the system setting.
+- Base styles are in `src/styles/global.css`; each component keeps its own scoped `<style>`.
+- Fonts are set in `astro.config.mjs` (`fonts`): change the `name` to switch font, nothing else changes.
