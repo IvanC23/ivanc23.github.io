@@ -4,6 +4,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { sectionIds } from './sections';
 
 // ---------- Shared field helpers ----------
 
@@ -129,4 +130,29 @@ const about = defineCollection({
   }),
 });
 
-export const collections = { profile, work, projects, education, side, about };
+/** Site-wide settings: section order and menu labels, plus small interface texts. */
+const site = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/site' }),
+  schema: z.object({
+    /** Page and menu order. The Hero always comes first and is not listed. */
+    sections: z
+      .array(
+        z.object({
+          id: z.enum(sectionIds),
+          label: z.string().min(1),
+          /** Set to true to hide the section from the page and the menu without deleting content. */
+          hidden: z.boolean().default(false),
+        }),
+      )
+      .min(1)
+      .refine((list) => new Set(list.map((s) => s.id)).size === list.length, 'Each section id can appear only once'),
+    ui: z.object({
+      skipLink: z.string().min(1),
+      navLabel: z.string().min(1),
+      backToTop: z.string().min(1),
+      footerNote: z.string().min(1),
+    }),
+  }),
+});
+
+export const collections = { profile, work, projects, education, side, about, site };

@@ -1,0 +1,19 @@
+---
+// TEMPORARY (M2): plain data list. Final design in M3.
+import { getCollection, render } from 'astro:content';
+
+const entries = (await getCollection('work')).sort((a, b) => b.data.start.localeCompare(a.data.start));
+const items = await Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
+---
+
+{
+  items.map(({ entry, Content }) => (
+    <article>
+      <h3>{entry.data.role} · {entry.data.company}</h3>
+      <p>{entry.data.location} · {entry.data.start} – {entry.data.end ?? 'Present'}</p>
+      <ul>{entry.data.highlights.map((h) => <li>{h}</li>)}</ul>
+      <p>{entry.data.tech.join(' · ')}</p>
+      <Content />
+    </article>
+  ))
+}
