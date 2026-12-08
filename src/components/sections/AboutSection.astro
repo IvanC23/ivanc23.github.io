@@ -126,8 +126,11 @@ const { hobbies } = about.data;
 
   .tile-caret {
     position: absolute;
+    top: 50%;
     right: 100%;
-    margin-right: 0.6ch;
+    margin-right: var(--space-2);
+    font-size: 0.75em;
+    translate: 0 -50%;
   }
 
   @media (prefers-reduced-motion: no-preference) {
