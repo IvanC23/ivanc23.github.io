@@ -147,7 +147,14 @@ const about = defineCollection({
       .min(1),
     /** About: passions shown as small icon tiles next to the bio. `icon` is one of `hobbyIcons` above. */
     hobbies: z
-      .array(z.object({ label: z.string().min(1), icon: z.enum(hobbyIcons) }))
+      .array(
+        z.object({
+          label: z.string().min(1),
+          icon: z.enum(hobbyIcons),
+          /** Optional: the tile becomes a link (e.g. a playable build); `hint` is its small call to action. */
+          link: z.object({ url: z.url(), hint: z.string().min(1) }).optional(),
+        }),
+      )
       .default([]),
   }),
 });

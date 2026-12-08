@@ -4,6 +4,7 @@
 // The skill groups of the same file are shown in the Hero, right under the presentation.
 import { getEntry, render } from 'astro:content';
 import Icon from '../Icon.astro';
+import ExternalLink from '../ExternalLink.astro';
 import { getSite } from '../../lib/content';
 
 const site = await getSite();
@@ -24,9 +25,21 @@ const { hobbies } = about.data;
         <h3 class="hobbies-title">{site.ui.hobbies}</h3>
         <ul class="tiles" role="list">
           {hobbies.map((hobby) => (
-            <li class="tile">
-              <Icon name={hobby.icon} class="tile-icon" />
-              <span>{hobby.label}</span>
+            <li class="tile-item">
+              {hobby.link ? (
+                <ExternalLink href={hobby.link.url} class="tile tile-link">
+                  <Icon name={hobby.icon} class="tile-icon" />
+                  <span>{hobby.label}</span>
+                  <span class="tile-hint">
+                    <span class="tile-caret" aria-hidden="true">▶</span> {hobby.link.hint}
+                  </span>
+                </ExternalLink>
+              ) : (
+                <div class="tile">
+                  <Icon name={hobby.icon} class="tile-icon" />
+                  <span>{hobby.label}</span>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -62,7 +75,7 @@ const { hobbies } = about.data;
     gap: var(--space-3);
   }
 
-  .tile {
+  .tiles :global(.tile) {
     display: grid;
     justify-items: center;
     align-content: center;
@@ -76,10 +89,55 @@ const { hobbies } = about.data;
     text-align: center;
   }
 
-  .tile :global(.tile-icon) {
+  .tile-item {
+    display: grid;
+  }
+
+  .tiles :global(.tile-icon) {
     width: 2rem;
     height: 2rem;
     color: var(--color-accent);
+  }
+
+  /* A hobby with a link (e.g. the playable portfolio): same tile, plus a small "▶ Press start" hint. */
+  .tiles :global(.tile-link) {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+    text-decoration: none;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out);
+  }
+
+  .tiles :global(.tile-link):hover,
+  .tiles :global(.tile-link):focus-visible {
+    background: var(--color-accent-soft);
+  }
+
+  .tile-hint {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tiles :global(.tile-link):hover,
+    .tiles :global(.tile-link):focus-visible {
+      transform: translateY(-0.25rem);
+    }
+
+    /* Blinking caret, like a title screen waiting for input. */
+    .tile-caret {
+      animation: tile-blink 1.2s steps(1) infinite;
+    }
+
+    @keyframes tile-blink {
+      50% {
+        opacity: 0;
+      }
+    }
   }
 
   @media (min-width: 56rem) {

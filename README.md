@@ -86,6 +86,8 @@ Conventions:
   next to the bio (title "Outside work", `ui.hobbies` in `site.yaml`). Available icons: `volleyball`,
   `dice`, `gamepad`, `tv`, `book`; a new one needs its shape in `src/components/Icon.astro` and its name
   in `hobbyIcons` in `src/content.config.ts`. Delete the list to show the bio alone.
+  A hobby can also be a link: add `link: { url: "https://...", hint: Press start }` (the hint is the small
+  text on the tile). The Video games tile uses it to open the playable portfolio (/portfolio/).
 - Interface words (Present, Play video, Skills, link button texts, ...) are in `site/site.yaml` under `ui`.
 - Videos are links (YouTube/Vimeo), never committed files.
 - Markdown stays plain: no MDX, no components inside content files.
