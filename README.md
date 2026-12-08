@@ -12,6 +12,33 @@ Personal portfolio of Ivan Crusco. Static site built with [Astro](https://docs.a
 | `npm run build`    | Build the site to `./dist/`                    |
 | `npm run preview`  | Preview the build locally                      |
 
+## Update the site, step by step
+
+1. **Start from `dev`**: check out `dev`, pull, create a branch `feature/<what>` (e.g. `feature/new-job`).
+2. **Edit the content** in `src/content/` (see [Editing content](#editing-content) and the recipes below).
+3. **Look at it**: `npm run dev` and open `localhost:4321`.
+4. **Check it**: `npx astro check` (and `npm run build` for larger changes). An error names the file and the field.
+5. **Commit and push** the branch, open a pull request into `dev`, wait for the green **PR check**, merge.
+6. **Publish**: open a pull request `dev` → `main` and merge it. About two minutes later the site is online;
+   reload it with Ctrl+F5. Several changes can wait in `dev` and go out together.
+
+`main` is protected (ruleset `protect-main`): it only accepts pull requests, no direct pushes or deletion.
+
+### Recipes
+
+| I want to…                       | Do this                                                                                       |
+| :------------------------------- | :-------------------------------------------------------------------------------------------- |
+| Add a new job                    | Copy `work/infinity-reply.md`, rename, edit. Give the previous job an `end:` date.            |
+| Add a project                    | Copy a file in `projects/`, rename, edit; image next to it. `featured: true` for a large card. |
+| Promote / demote a project       | Set `featured: true` / `false`; change `order` to move it.                                   |
+| Add a video to a project         | Upload it to YouTube (also "unlisted"), add `youtube: <link>` to the project file.            |
+| Add a course or a course project | Edit or copy a file in `courses/`; add a `{ title, summary, github }` line to `projects`.     |
+| Add a Blender render / experiment | Copy a file in `side/`, put the image (JPG, < 2 MB) next to it.                              |
+| Change email, title, socials     | `profile/profile.yaml`.                                                                       |
+| Change bio, skills, hobbies      | `about/about.md`.                                                                             |
+| Hide a section or reorder it     | `site/site.yaml` (`hidden: true`, or move it in the list).                                    |
+| Change a button or label text    | `site/site.yaml` under `ui`.                                                                   |
+
 ## Deploy
 
 - Work on a `feature/*` branch from `dev`, open a pull request into `dev`. Every pull request into `dev` or
@@ -127,3 +154,20 @@ Conventions:
 - Animate only `opacity` and `transform`. In component styles write `animation-timeline` with longhands
   (`animation-name`, ...) or a `var()` in the `animation` shorthand: otherwise the build minifier folds the
   timeline into the shorthand and browsers ignore the whole animation.
+
+## Maintenance
+
+The site is static: no server, database, forms, cookies or tracking, so there is little to attack once it
+is online. What needs care is the code that builds it and the GitHub account that publishes it.
+
+- **Every 3–4 months** (about 30 minutes), on a `feature/deps` branch: `npm outdated`, then `npm update`,
+  `npm audit`, `npx astro check`, `npm run build`, look at `npm run preview`, open a pull request.
+  A new **major** Astro version (8.x, ...): read its upgrade guide first, do it in its own branch.
+- **Once a year**: move `.nvmrc` to the current Node LTS; check the Actions tab for warnings about
+  outdated actions (`actions/checkout`, `withastro/action`, ...) and bump their versions in `.github/workflows/`.
+- **Security alerts**: GitHub emails you about vulnerable dependencies if Dependabot alerts are on
+  (Settings → Advanced Security). Fix them with the same `feature/deps` routine.
+- **Account**: keep two-factor authentication on the GitHub account; it is the only key to the site.
+- **New dependencies**: each package is code that runs at build time. Add one only when really needed.
+- **Never commit** personal data beyond what the site shows (phone, address, private email), CV drafts,
+  files over 2 MB or video files.
