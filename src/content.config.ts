@@ -7,6 +7,9 @@ import { z } from 'astro/zod';
 import { sectionIds } from './sections';
 import { youtubeId } from './lib/youtube';
 
+/** Icons available for About hobbies (shapes in src/components/Icon.astro). */
+const hobbyIcons = ['volleyball', 'dice', 'gamepad', 'tv', 'book'] as const;
+
 // ---------- Shared field helpers ----------
 
 /** Month precision date, e.g. "2024-09". Sorts correctly as a plain string. */
@@ -142,6 +145,10 @@ const about = defineCollection({
     skills: z
       .array(z.object({ label: z.string().min(1), items: tags }))
       .min(1),
+    /** About: passions shown as small icon tiles next to the bio. `icon` is one of `hobbyIcons` above. */
+    hobbies: z
+      .array(z.object({ label: z.string().min(1), icon: z.enum(hobbyIcons) }))
+      .default([]),
   }),
 });
 
@@ -194,6 +201,8 @@ const site = defineCollection({
       watchVideo: z.string().min(1),
       /** Projects: accessible name of the play button on a card video, followed by the project title. */
       playVideo: z.string().min(1),
+      /** About: title above the hobby tiles. */
+      hobbies: z.string().min(1),
       /** Hero: title above the skill groups (they live in src/content/about/about.md). */
       skills: z.string().min(1),
       /** Screen reader note added to links that open in a new tab. */

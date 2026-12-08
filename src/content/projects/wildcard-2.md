@@ -5,6 +5,8 @@ role: Developer (scenarios, core logic, integration, user study)
 year: 2023
 teamSize: 3
 tech: [Unity, C#, Pico Neo 3 Pro Eye, Eye tracking]
+cover: ./wildcard-2.jpg
+coverAlt: "WildCard Story activity in VR: a red-spotted cartoon dog on a scooter and a purple car on a sunny country road, with the gaze pointer"
 links:
   paper: https://ouci.dntb.gov.ua/en/works/9QLqQPJl/
 award: UAHCI 2024 Best Paper Award

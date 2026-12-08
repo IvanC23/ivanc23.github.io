@@ -12,6 +12,13 @@ skills:
     items: ["Git (Fork, SourceTree)", Rider, Blender, Unreal Engine 5]
   - label: Languages
     items: [Italian (native), English (B2), Spanish (basic)]
+# Passions shown next to the bio (About). Icons: volleyball, dice, gamepad, tv, book.
+hobbies:
+  - { label: Team sports, icon: volleyball }
+  - { label: Board games, icon: dice }
+  - { label: Video games, icon: gamepad }
+  - { label: Anime, icon: tv }
+  - { label: Manga, icon: book }
 ---
 
 I'm a Unity/C# developer based in Milan, with 2.5 years of professional experience building multiplayer VR/AR

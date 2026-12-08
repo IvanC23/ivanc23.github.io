@@ -38,5 +38,6 @@ ui:
   watchVideo: Watch video
   playVideo: Play video
   skills: Skills
+  hobbies: Outside work
   # Read by screen readers after links that open in a new tab.
   newTab: opens in a new tab

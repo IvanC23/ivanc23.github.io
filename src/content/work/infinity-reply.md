@@ -10,5 +10,5 @@ highlights:
   - Delivered immersive rooms and Unity digital twins connected to real lighting, audio, video and projection mapping devices, including on-site installation.
   - Developed mobile apps with Unity and native Android (Android Studio).
   - Designed NPC behaviour systems.
-tech: [Unity, C#, Photon, Meta Quest, Android Studio, Millumin, MadMapper, Rider, Git]
+tech: [Unity, C#, Photon, Mirror, Python, Meta Quest, Android Studio, Millumin, MadMapper, Rider, Git]
 ---
