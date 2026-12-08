@@ -27,6 +27,9 @@ ui:
   techLabel: Technologies
   teamOf: Team of
   moreProjects: More projects
+  # Block of certified courses under Projects (src/content/courses) and its certificate button.
+  courses: Courses & Certificates
+  certificate: Certificate
   # Text of the project link buttons, one per link type.
   links:
     steam: Steam

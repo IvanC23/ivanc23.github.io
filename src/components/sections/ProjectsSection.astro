@@ -5,11 +5,13 @@
 // A cover sits under the title and fills the left column down to the bottom of the card; portrait or
 // square images are shown whole over a blurred copy of themselves.
 // The text below the front matter is shown in full inside the card: keep it to a few lines.
+// Certified courses (src/content/courses) close the section: see CoursesBlock.astro.
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import TagList from '../TagList.astro';
 import ProjectDetails from '../ProjectDetails.astro';
 import YouTubeVideo from '../YouTubeVideo.astro';
+import CoursesBlock from '../CoursesBlock.astro';
 import { getSite } from '../../lib/content';
 import { byOrder } from '../../lib/projects';
 
@@ -106,6 +108,8 @@ const others = all.filter((entry) => !entry.data.featured).sort(byOrder);
     </div>
   )
 }
+
+<CoursesBlock />
 
 <style>
   /* ---------- Featured: one wide card per row ---------- */
