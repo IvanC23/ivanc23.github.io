@@ -1,0 +1,9 @@
+# Showreel section (between Work and Projects): one YouTube video, shown large.
+# - Change the video: replace the `youtube` link (any YouTube link form works) and update `title`.
+# - `caption`: one line under the video; delete the line to show the video alone.
+# - Thumbnail: YouTube's HD one by default. For your own image, put a JPG next to this file and add
+#   `poster: ./name.jpg`.
+# - Hide the whole section: `hidden: true` under `id: showreel` in site/site.yaml.
+title: XR & Gameplay Programmer Showreel
+youtube: https://youtu.be/fWD5WfgnUcE
+caption: Highlights from my XR, gameplay and simulation projects, built with Unity and Unreal Engine.
