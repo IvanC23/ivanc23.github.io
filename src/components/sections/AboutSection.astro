@@ -1,20 +1,91 @@
 ---
-// About: short bio (Markdown body of src/content/about/about.md).
+// About: short bio (Markdown body of src/content/about/about.md) and, next to it, the passions
+// (`hobbies` in the same file) as small icon tiles.
 // The skill groups of the same file are shown in the Hero, right under the presentation.
 import { getEntry, render } from 'astro:content';
+import Icon from '../Icon.astro';
+import { getSite } from '../../lib/content';
 
+const site = await getSite();
 const about = await getEntry('about', 'about');
 if (!about) throw new Error('Missing src/content/about/about.md');
 const { Content } = await render(about);
+const { hobbies } = about.data;
 ---
 
-<div class="prose bio reveal">
-  <Content />
+<div class:list={['about', { 'with-hobbies': hobbies.length > 0 }]}>
+  <div class="prose bio reveal">
+    <Content />
+  </div>
+
+  {
+    hobbies.length > 0 && (
+      <div class="hobbies reveal" style="--reveal-order: 1">
+        <h3 class="hobbies-title">{site.ui.hobbies}</h3>
+        <ul class="tiles" role="list">
+          {hobbies.map((hobby) => (
+            <li class="tile">
+              <Icon name={hobby.icon} class="tile-icon" />
+              <span>{hobby.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
 </div>
 
 <style>
+  .about {
+    display: grid;
+    gap: var(--space-8);
+  }
+
   .bio {
     color: var(--color-text);
     font-size: var(--text-lg);
+  }
+
+  .hobbies-title {
+    margin-bottom: var(--space-4);
+    color: var(--color-accent);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: var(--space-3);
+  }
+
+  .tile {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-2);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  .tile :global(.tile-icon) {
+    width: 2rem;
+    height: 2rem;
+    color: var(--color-accent);
+  }
+
+  @media (min-width: 56rem) {
+    .with-hobbies {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: start;
+    }
   }
 </style>

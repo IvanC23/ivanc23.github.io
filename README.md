@@ -38,7 +38,7 @@ names the file and the field.
 | `projects/`            | Projects (featured + others)                        | one `.md` file (+ optional image)         |
 | `education/`           | Degrees, thesis, awards                             | one `.md` file                            |
 | `side/`                | Blender / Unreal / course work                      | one `.md` file + its image                |
-| `about/about.md`       | Bio (body, About section) + skill groups (Hero)     | single file, edit in place                |
+| `about/about.md`       | Bio + hobbies (About), skill groups (Hero)          | single file, edit in place                |
 | `site/site.yaml`       | Section order, menu labels, small interface texts   | single file, edit in place                |
 
 ### Reorder, rename or hide a section
@@ -82,6 +82,10 @@ Conventions:
 - Hero photo: `photo: ./name.jpg` (next to `profile.yaml`) plus `photoAlt`. It is cropped to a circle and
   zoomed on the face, so a portrait with the face in the upper middle works best. Delete both lines to hide it.
 - Skills: groups in `about/about.md` (`skills:`), shown in the Hero under the contact buttons.
+- Hobbies: `hobbies:` in `about/about.md`, one line each with a `label` and an `icon`, shown as small tiles
+  next to the bio (title "Outside work", `ui.hobbies` in `site.yaml`). Available icons: `volleyball`,
+  `dice`, `gamepad`, `tv`, `book`; a new one needs its shape in `src/components/Icon.astro` and its name
+  in `hobbyIcons` in `src/content.config.ts`. Delete the list to show the bio alone.
 - Interface words (Present, Play video, Skills, link button texts, ...) are in `site/site.yaml` under `ui`.
 - Videos are links (YouTube/Vimeo), never committed files.
 - Markdown stays plain: no MDX, no components inside content files.

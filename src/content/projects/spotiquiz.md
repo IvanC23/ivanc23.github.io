@@ -12,3 +12,7 @@ links:
 featured: true
 order: 8
 ---
+
+The experience is gamified: players level up with every quiz, and a live leaderboard lets them compare
+their quiz scores with others. An Events section suggests concerts and events nearby that match the
+user's music taste.
