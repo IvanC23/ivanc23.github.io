@@ -31,7 +31,7 @@ const { hobbies } = about.data;
                   <Icon name={hobby.icon} class="tile-icon" />
                   <span>{hobby.label}</span>
                   <span class="tile-hint">
-                    <span class="tile-caret" aria-hidden="true">▶</span> {hobby.link.hint}
+                    <span class="tile-caret" aria-hidden="true">▶</span>{hobby.link.hint}
                   </span>
                 </ExternalLink>
               ) : (
@@ -120,6 +120,14 @@ const { hobbies } = about.data;
     font-size: var(--text-xs);
     text-transform: uppercase;
     white-space: nowrap;
+    /* The caret hangs outside on the left, so the hint text itself stays centered in the tile. */
+    position: relative;
+  }
+
+  .tile-caret {
+    position: absolute;
+    right: 100%;
+    margin-right: 0.6ch;
   }
 
   @media (prefers-reduced-motion: no-preference) {
