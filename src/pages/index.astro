@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Section from '../components/Section.astro';
 import Hero from '../components/sections/Hero.astro';
 import WorkSection from '../components/sections/WorkSection.astro';
+import ShowreelSection from '../components/sections/ShowreelSection.astro';
 import ProjectsSection from '../components/sections/ProjectsSection.astro';
 import EducationSection from '../components/sections/EducationSection.astro';
 import SideProjectsSection from '../components/sections/SideProjectsSection.astro';
@@ -13,6 +14,7 @@ import type { SectionId } from '../sections';
 // One component per section id. `satisfies` makes the build fail if an id in src/sections.ts has no component.
 const sectionComponents = {
   work: WorkSection,
+  showreel: ShowreelSection,
   projects: ProjectsSection,
   education: EducationSection,
   'side-projects': SideProjectsSection,

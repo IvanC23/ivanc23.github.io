@@ -1,4 +1,4 @@
-// YouTube helpers for the video shown inside a project card.
+// YouTube helpers for the videos on the site (project cards, Showreel section).
 
 /**
  * Video id from the usual YouTube URL forms, or undefined:
@@ -22,6 +22,21 @@ export function youtubeId(url: string): string | undefined {
 
 /** Thumbnail published by YouTube for every video (480x360). Downloaded and optimized at build time. */
 export const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+/**
+ * HD thumbnail (1280x720) for videos shown large. YouTube publishes it only for videos uploaded in HD:
+ * checked at build time, falls back to the 480x360 one when missing or when the check fails.
+ */
+export async function youtubeThumbnailHd(id: string): Promise<string> {
+  const hd = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+  try {
+    const response = await fetch(hd, { method: 'HEAD' });
+    if (response.ok) return hd;
+  } catch {
+    // Offline build or network error: use the standard thumbnail.
+  }
+  return youtubeThumbnail(id);
+}
 
 /** Privacy-enhanced player: YouTube sets no cookies until the visitor plays the video. */
 export const youtubeEmbed = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
