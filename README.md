@@ -31,6 +31,7 @@ Personal portfolio of Ivan Crusco. Static site built with [Astro](https://docs.a
 | Add a new job                    | Copy `work/infinity-reply.md`, rename, edit. Give the previous job an `end:` date.            |
 | Add a project                    | Copy a file in `projects/`, rename, edit; image next to it. `featured: true` for a large card. |
 | Promote / demote a project       | Set `featured: true` / `false`; change `order` to move it.                                   |
+| Change the showreel video        | `showreel/showreel.yaml`: replace the `youtube` link (and `title`, `caption` if needed).     |
 | Add a video to a project         | Upload it to YouTube (also "unlisted"), add `youtube: <link>` to the project file.            |
 | Add a course or a course project | Edit or copy a file in `courses/`; add a `{ title, summary, github }` line to `projects`.     |
 | Add a Blender render / experiment | Copy a file in `side/`, put the image (JPG, < 2 MB) next to it.                              |
@@ -62,6 +63,7 @@ names the file and the field.
 | :--------------------- | :-------------------------------------------------- | :---------------------------------------- |
 | `profile/profile.yaml` | Name, title, contacts, photo (Hero)                 | single file + the photo next to it        |
 | `work/`                | Jobs, newest first                                  | one `.md` file                            |
+| `showreel/showreel.yaml` | Showreel: one YouTube video shown large           | single file, edit in place                |
 | `projects/`            | Projects (featured + others)                        | one `.md` file (+ optional image)         |
 | `education/`           | Degrees, thesis, awards                             | one `.md` file                            |
 | `courses/`             | Certified courses and their projects (in Projects)  | one `.md` file per course                 |
@@ -98,6 +100,11 @@ Conventions:
   - neither → text only (title and details on the left, description on the right).
 - `summary` (max 160 characters) is always shown; the text below the `---` is shown in full inside the
   featured card, under the summary: keep it to a few lines. The compact list shows only the summary.
+- Showreel (`showreel/showreel.yaml`, section between Work and Projects): `title` (name of the video, read
+  by screen readers), `youtube` (any YouTube link form), optional `caption` (one line under the video,
+  max 200 characters). The thumbnail is YouTube's HD one, fetched at build time (the 480 px one if the video
+  was not uploaded in HD); for your own image add `poster: ./name.jpg` next to the file. The video loads only
+  when the visitor presses play. Hide the section with `hidden: true` in `site/site.yaml`.
 - Courses (folder `courses/`, block "Courses & Certificates" at the end of Projects): one file per course
   with `title`, `provider`, `year`, `tech`, `order` (lower first) and `projects`, a list of
   `{ title, summary, github }` in course order (summary max 120 characters, one line), shown as numbered

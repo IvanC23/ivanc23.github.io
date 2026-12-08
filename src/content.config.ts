@@ -69,6 +69,11 @@ const work = defineCollection({
       .refine(endAfterStart, endAfterStartError),
 });
 
+/** A YouTube video link in any usual form (watch?v=, youtu.be/, embed/, shorts/). */
+const youtubeUrl = z
+  .url()
+  .refine((url) => youtubeId(url) !== undefined, 'Use a YouTube video link, e.g. https://www.youtube.com/watch?v=...');
+
 const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),
   schema: ({ image }) =>
@@ -84,10 +89,7 @@ const projects = defineCollection({
       cover: image().optional(),
       coverAlt: z.string().min(1).optional(),
       /** YouTube video played inside the card (it takes the image's place; `cover`, if set, becomes its thumbnail). */
-      youtube: z
-        .url()
-        .refine((url) => youtubeId(url) !== undefined, 'Use a YouTube video link, e.g. https://www.youtube.com/watch?v=...')
-        .optional(),
+      youtube: youtubeUrl.optional(),
       links: z
         .object({
           steam: z.url().optional(),
@@ -104,6 +106,21 @@ const projects = defineCollection({
       order: z.number().int().default(100),
       })
       .refine((d) => !d.cover || d.coverAlt, { message: '`coverAlt` is required with `cover`', path: ['coverAlt'] }),
+});
+
+/** Showreel section: one YouTube video shown large (single file, src/content/showreel/showreel.yaml). */
+const showreel = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/showreel' }),
+  schema: ({ image }) =>
+    z.object({
+      /** Name of the video, read by screen readers on the play button and the player. */
+      title: z.string().min(1),
+      youtube: youtubeUrl,
+      /** One line under the video. Leave out to show the video alone. */
+      caption: z.string().min(1).max(200).optional(),
+      /** Optional local thumbnail (next to the file); without it YouTube's HD thumbnail is used. */
+      poster: image().optional(),
+    }),
 });
 
 const education = defineCollection({
@@ -248,4 +265,4 @@ const site = defineCollection({
   }),
 });
 
-export const collections = { profile, work, projects, education, side, courses, about, site };
+export const collections = { profile, work, showreel, projects, education, side, courses, about, site };

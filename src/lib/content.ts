@@ -13,6 +13,12 @@ export async function getSite() {
   return entry.data;
 }
 
+export async function getShowreel() {
+  const entry = await getEntry('showreel', 'showreel');
+  if (!entry) throw new Error('Missing src/content/showreel/showreel.yaml');
+  return entry.data;
+}
+
 /** Sections to show, in order, without the hidden ones. */
 export async function getVisibleSections() {
   const site = await getSite();

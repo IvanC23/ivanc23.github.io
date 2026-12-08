@@ -7,6 +7,8 @@ sections:
   - id: work
     label: Work
     title: Work Experience
+  - id: showreel
+    label: Showreel
   - id: projects
     label: Projects
   - id: education

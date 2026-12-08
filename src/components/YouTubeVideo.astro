@@ -1,12 +1,12 @@
 ---
-// YouTube video inside a project card, loaded only when the visitor presses play.
-// Before that the card shows a thumbnail served by this site: no request to YouTube, no cookies.
+// YouTube video (project cards, Showreel section), loaded only when the visitor presses play.
+// Before that it shows a thumbnail served by this site: no request to YouTube, no cookies.
 // Without JavaScript the play button is a plain link that opens the video on YouTube in a new tab.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Icon from './Icon.astro';
 import { getSite } from '../lib/content';
-import { youtubeEmbed, youtubeId, youtubeThumbnail } from '../lib/youtube';
+import { youtubeEmbed, youtubeId, youtubeThumbnail, youtubeThumbnailHd } from '../lib/youtube';
 
 interface Props {
   url: string;
@@ -14,21 +14,26 @@ interface Props {
   title: string;
   /** Optional local image used as thumbnail instead of the one published by YouTube. */
   poster?: ImageMetadata;
+  /** Shown large (about the page width): HD thumbnail when YouTube has one, bigger image sizes. */
+  large?: boolean;
 }
 
-const { url, title, poster } = Astro.props;
+const { url, title, poster, large = false } = Astro.props;
 const site = await getSite();
 const id = youtubeId(url);
 if (!id) throw new Error(`Not a YouTube video link: ${url}`);
+const sizes = large ? '(min-width: 76rem) 72rem, 100vw' : '(min-width: 56rem) 40rem, 100vw';
+const thumbnail = large ? await youtubeThumbnailHd(id) : youtubeThumbnail(id);
+const thumbnailWidths = thumbnail === youtubeThumbnail(id) ? [480] : [640, 960, 1280];
 ---
 
 <div class="video" data-youtube-embed={youtubeEmbed(id)} data-youtube-title={title}>
   <a class="play" href={url} target="_blank" rel="noopener" data-youtube-play>
     {
       poster ? (
-        <Image src={poster} alt="" widths={[480, 720, 960, 1280]} sizes="(min-width: 56rem) 40rem, 100vw" />
+        <Image src={poster} alt="" widths={[480, 720, 960, 1280]} sizes={sizes} />
       ) : (
-        <Image src={youtubeThumbnail(id)} alt="" inferSize widths={[480]} sizes="(min-width: 56rem) 40rem, 100vw" />
+        <Image src={thumbnail} alt="" inferSize widths={thumbnailWidths} sizes={sizes} />
       )
     }
     <span class="button" aria-hidden="true"><Icon name="play" /></span>
