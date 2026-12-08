@@ -38,7 +38,7 @@ names the file and the field.
 | `projects/`            | Projects (featured + others)                        | one `.md` file (+ optional image)         |
 | `education/`           | Degrees, thesis, awards                             | one `.md` file                            |
 | `side/`                | Blender / Unreal / course work                      | one `.md` file + its image                |
-| `about/about.md`       | Bio (body, About section) + skill groups (Hero)     | single file, edit in place                |
+| `about/about.md`       | Bio + hobbies (About), skill groups (Hero)          | single file, edit in place                |
 | `site/site.yaml`       | Section order, menu labels, small interface texts   | single file, edit in place                |
 
 ### Reorder, rename or hide a section
@@ -63,18 +63,29 @@ Conventions:
 - A featured card has one of three looks, chosen by the fields you fill:
   - `youtube: https://www.youtube.com/watch?v=...` → the video plays inside the card (YouTube loads only
     when the visitor presses play). An optional `cover` becomes its thumbnail, otherwise YouTube's is used.
-  - `cover: ./name.jpg` + `coverAlt` → one image on the left.
+  - `cover: ./name.jpg` + `coverAlt` → title and details on the left with the image under them, filling
+    the space down to the bottom of the card; description, tags and links on the right. Any size works:
+    landscape images fill the space (edges may be cropped), portrait or square ones (phone screenshots)
+    are shown whole over a blurred copy of themselves.
   - neither → text only (title and details on the left, description on the right).
 - `summary` (max 160 characters) is always shown; the text below the `---` is shown in full inside the
   featured card, under the summary: keep it to a few lines. The compact list shows only the summary.
 - Work and Education: the text below the `---` is shown under the entry. Playground (folder `side/`): it is a private note,
   not shown (the grid shows image, title, tool, year and the video link).
+- Text that contains `: ` (colon + space), e.g. a summary like `Master's thesis: a technique...`, must be
+  wrapped in double quotes, otherwise the build stops with "Nested mappings are not allowed".
+- Images: renders and screenshots exported as large PNGs (often 2-4 MB) should be saved as JPG
+  (about 1600 px wide) before adding them; the site serves resized WebP copies automatically.
 - Lists written as `[a, b, c]`: put quotes around any item that contains a comma,
   e.g. `["Git (Fork, SourceTree)", Rider]`, otherwise it is split in two.
 - Socials in `profile.yaml`: labels `GitHub` and `LinkedIn` get their icon, any other label a generic link icon.
 - Hero photo: `photo: ./name.jpg` (next to `profile.yaml`) plus `photoAlt`. It is cropped to a circle and
   zoomed on the face, so a portrait with the face in the upper middle works best. Delete both lines to hide it.
 - Skills: groups in `about/about.md` (`skills:`), shown in the Hero under the contact buttons.
+- Hobbies: `hobbies:` in `about/about.md`, one line each with a `label` and an `icon`, shown as small tiles
+  next to the bio (title "Outside work", `ui.hobbies` in `site.yaml`). Available icons: `volleyball`,
+  `dice`, `gamepad`, `tv`, `book`; a new one needs its shape in `src/components/Icon.astro` and its name
+  in `hobbyIcons` in `src/content.config.ts`. Delete the list to show the bio alone.
 - Interface words (Present, Play video, Skills, link button texts, ...) are in `site/site.yaml` under `ui`.
 - Videos are links (YouTube/Vimeo), never committed files.
 - Markdown stays plain: no MDX, no components inside content files.
