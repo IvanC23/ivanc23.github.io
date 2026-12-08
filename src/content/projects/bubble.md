@@ -3,7 +3,7 @@ title: Bubble
 summary: "Master's thesis: a technique for group navigation in VR that aims to reduce cybersickness while users scale the world around them."
 role: Developer and researcher (MSc thesis)
 year: 2024
-tech: [Virtual Reality, Group navigation, User study]
+tech: [Unity, C#, Virtual Reality, Group navigation, User study]
 links:
   paper: https://www.politesi.polimi.it/handle/10589/218817
 featured: true
