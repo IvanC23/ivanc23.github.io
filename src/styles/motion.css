@@ -50,4 +50,11 @@
     opacity: 0;
     transform: translateY(var(--reveal-distance));
   }
+
+  /* Set for one frame by src/scripts/reveal.ts when a menu click replays a section: hide without fading out. */
+  .js-reveal .reveal-reset,
+  .js-reveal .reveal-reset::before,
+  .js-reveal .reveal-reset::after {
+    transition: none !important;
+  }
 }

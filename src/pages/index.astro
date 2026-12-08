@@ -29,7 +29,7 @@ const sections = await getVisibleSections();
     sections.map((section) => {
       const Component = sectionComponents[section.id];
       return (
-        <Section id={section.id} label={section.label}>
+        <Section id={section.id} label={section.title ?? section.label}>
           <Component />
         </Section>
       );

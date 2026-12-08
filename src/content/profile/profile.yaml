@@ -1,9 +1,12 @@
 name: Ivan Crusco
 title: XR Developer · Unity Gameplay Programmer
-tagline: Unity/C# developer building multiplayer VR/AR simulations, immersive rooms and real-time experiences.
+tagline: Unity/C# developer building games, multiplayer VR/AR experiences and simulations.
 location: Milan, Italy · open to relocation
 # Placeholder until M6: replace with the public contact address.
 email: hello@example.com
+# Portrait in the Hero (round frame). The image sits next to this file; delete both lines to show no photo.
+photo: ./ivan-crusco.jpg
+photoAlt: Portrait of Ivan Crusco smiling, arms crossed, in a green polo shirt
 socials:
   - label: GitHub
     url: https://github.com/IvanC23
