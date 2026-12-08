@@ -44,7 +44,7 @@ names the file and the field.
 ### Reorder, rename or hide a section
 
 Edit `src/content/site/site.yaml`: the order of the list is the order on the page and in the menu,
-`label` is the title, `hidden: true` hides a section without deleting its content.
+`label` is the menu text and the title (add `title` for a longer one on the page, e.g. "Work Experience"), `hidden: true` hides a section without deleting its content.
 
 ### Add an entry in three steps
 
@@ -67,7 +67,7 @@ Conventions:
   - neither → text only (title and details on the left, description on the right).
 - `summary` (max 160 characters) is always shown; the text below the `---` is shown in full inside the
   featured card, under the summary: keep it to a few lines. The compact list shows only the summary.
-- Work and Education: the text below the `---` is shown under the entry. Side Projects: it is a private note,
+- Work and Education: the text below the `---` is shown under the entry. Experiments (folder `side/`): it is a private note,
   not shown (the grid shows image, title, tool, year and the video link).
 - Lists written as `[a, b, c]`: put quotes around any item that contains a comma,
   e.g. `["Git (Fork, SourceTree)", Rider]`, otherwise it is split in two.
@@ -102,7 +102,7 @@ Conventions:
 - Add `class="reveal"` to an element: the first time it enters the screen it rises from below and fades in
   (a timed transition, independent of scroll speed). `style="--reveal-order: 1"` (2, 3, ...) starts it a
   little after its siblings. New content entries are animated automatically.
-- A small script (`src/scripts/reveal.ts`, IntersectionObserver) marks elements as they enter. Without
+- A small script (`src/scripts/reveal.ts`, IntersectionObserver) marks elements as they enter; a click on a menu link replays the reveal of that section. Without
   JavaScript, and for visitors with reduced motion, nothing is hidden: everything is shown at once.
 - The header background fades in with pure CSS (`animation-timeline: scroll()`, `--header-solid-after`).
 - Animate only `opacity` and `transform`. In component styles write `animation-timeline` with longhands

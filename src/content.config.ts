@@ -59,7 +59,7 @@ const work = defineCollection({
         start: yearMonth,
         /** Leave out while the role is current: shown as "Present". */
         end: yearMonth.optional(),
-        highlights: z.array(z.string().min(1)).min(1).max(3),
+        highlights: z.array(z.string().min(1)).min(1).max(5),
         tech: tags,
         logo: image().optional(),
       })
@@ -154,7 +154,10 @@ const site = defineCollection({
       .array(
         z.object({
           id: z.enum(sectionIds),
+          /** Text of the menu link (short). */
           label: z.string().min(1),
+          /** Title shown on the page, when it differs from the menu text, e.g. "Work Experience". */
+          title: z.string().min(1).optional(),
           /** Set to true to hide the section from the page and the menu without deleting content. */
           hidden: z.boolean().default(false),
         }),

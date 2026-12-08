@@ -1,16 +1,18 @@
 # Page sections, in display order. The same list builds the header menu.
 # - Reorder: move the lines.
 # - Hide a section without deleting its content: add `hidden: true`.
+# - `label` is the menu text; add `title` for a longer title on the page (default: the label).
 # - `id` must be one of the ids in src/sections.ts (it is also the #anchor in the URL).
 sections:
   - id: work
     label: Work
+    title: Work Experience
   - id: projects
     label: Projects
   - id: education
     label: Education
   - id: side-projects
-    label: Side Projects
+    label: Experiments
   - id: about
     label: About
 

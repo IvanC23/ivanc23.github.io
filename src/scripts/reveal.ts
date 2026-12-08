@@ -1,6 +1,7 @@
 // Reveal on enter: marks each `.reveal` element with `is-visible` the first time it enters the viewport.
 // The fade + rise itself is a CSS transition (src/styles/motion.css). Runs only when the inline script in
 // BaseLayout has set `html.js-reveal` (JavaScript on, IntersectionObserver available, no reduced motion).
+// Clicking a menu link replays the reveal of the section it leads to.
 
 const root = document.documentElement;
 
@@ -19,4 +20,23 @@ if (root.classList.contains('js-reveal')) {
   );
 
   document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
+
+  // Menu click: hide the section's elements at once (no fade out), then let the observer reveal them again
+  // while the page scrolls there.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')) {
+    link.addEventListener('click', () => {
+      const section = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (!section) return;
+      const elements = [...section.querySelectorAll('.reveal')];
+      for (const element of elements) {
+        element.classList.add('reveal-reset');
+        element.classList.remove('is-visible');
+      }
+      void section.offsetHeight; // apply the hidden state before transitions come back
+      for (const element of elements) {
+        element.classList.remove('reveal-reset');
+        observer.observe(element);
+      }
+    });
+  }
 }
