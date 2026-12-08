@@ -1,0 +1,108 @@
+---
+// Award badge, "Role · Year · Team" line and link buttons of a project.
+// Shared by the featured cards and the compact list rows of the Projects section.
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import ExternalLink from './ExternalLink.astro';
+import { getSite } from '../lib/content';
+import { linksOf, metaOf } from '../lib/projects';
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+  /** Which part to render: the award badge, the meta line or the link buttons. */
+  part: 'award' | 'meta' | 'links';
+}
+
+const { entry, part } = Astro.props;
+const site = await getSite();
+const links = linksOf(entry, site);
+const meta = metaOf(entry, site);
+---
+
+{
+  part === 'award' && entry.data.award && (
+    <p class="award">
+      <Icon name="award" />
+      {entry.data.award}
+    </p>
+  )
+}
+
+{
+  part === 'meta' && (
+    <p class="meta">
+      {meta.map((item, i) => (
+        <>
+          {i > 0 && <span aria-hidden="true"> · </span>}
+          <span>{item}</span>
+        </>
+      ))}
+    </p>
+  )
+}
+
+{
+  part === 'links' && links.length > 0 && (
+    <ul class="links" role="list">
+      {links.map((link) => (
+        <li>
+          <ExternalLink class="link-button" href={link.url}>
+            {link.label}
+            <Icon name="arrow" />
+          </ExternalLink>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .award {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--color-accent-soft);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .award :global(.icon) {
+    color: var(--color-accent);
+  }
+
+  .meta {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .links :global(.link-button) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-width) solid var(--color-accent);
+    border-radius: var(--radius-full);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .links :global(.link-button:hover) {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+</style>

@@ -31,20 +31,20 @@ The fields of every collection are defined (with comments) in `src/content.confi
 If a required field is missing or wrong, `npx astro check` and `npm run build` fail with a message that
 names the file and the field.
 
-| Folder                 | What it is                    | One entry =                        |
-| :--------------------- | :---------------------------- | :--------------------------------- |
-| `profile/profile.yaml` | Name, title, contacts (Hero)  | single file, edit in place         |
-| `work/`                | Jobs, newest first            | one `.md` file                     |
-| `projects/`            | Projects (featured + others)  | one `.md` file + its cover image   |
-| `education/`           | Degrees, thesis, awards       | one `.md` file                     |
-| `side/`                | Blender / Unreal / course work | one `.md` file + its image        |
-| `about/about.md`       | Bio (body) + skill groups     | single file, edit in place         |
-| `site/site.yaml`       | Section order, menu labels, small interface texts | single file, edit in place |
+| Folder                 | What it is                                          | One entry =                               |
+| :--------------------- | :-------------------------------------------------- | :---------------------------------------- |
+| `profile/profile.yaml` | Name, title, contacts, photo (Hero)                 | single file + the photo next to it        |
+| `work/`                | Jobs, newest first                                  | one `.md` file                            |
+| `projects/`            | Projects (featured + others)                        | one `.md` file (+ optional image)         |
+| `education/`           | Degrees, thesis, awards                             | one `.md` file                            |
+| `side/`                | Blender / Unreal / course work                      | one `.md` file + its image                |
+| `about/about.md`       | Bio (body, About section) + skill groups (Hero)     | single file, edit in place                |
+| `site/site.yaml`       | Section order, menu labels, small interface texts   | single file, edit in place                |
 
 ### Reorder, rename or hide a section
 
 Edit `src/content/site/site.yaml`: the order of the list is the order on the page and in the menu,
-`label` is the title, `hidden: true` hides a section without deleting its content.
+`label` is the menu text and the title (add `title` for a longer one on the page, e.g. "Work Experience"), `hidden: true` hides a section without deleting its content.
 
 ### Add an entry in three steps
 
@@ -58,16 +58,24 @@ Conventions:
 
 - Work dates are `YYYY-MM` (e.g. `2024-09`). Leave `end` out of a work entry while the role is current.
   Education dates may also be just the year, in quotes (e.g. `"2021"`).
-- Projects: `featured: true` gives it a large card (one per row, cover on the side); the others go in the
-  compact "More projects" list. `order` sorts both (lower first, then newest).
-- `summary` is at most 160 characters and is always shown. The text below the `---` of a project appears only
-  on featured cards, inside "Read more"; leave it empty if there is nothing more to say.
-- Work and Education: the text below the `---` is shown under the entry. Side Projects: it is a private note,
+- Projects: `featured: true` gives it a large card (one per row); the others go in the compact
+  "More projects" list. `order` sorts both (lower first, then newest).
+- A featured card has one of three looks, chosen by the fields you fill:
+  - `youtube: https://www.youtube.com/watch?v=...` → the video plays inside the card (YouTube loads only
+    when the visitor presses play). An optional `cover` becomes its thumbnail, otherwise YouTube's is used.
+  - `cover: ./name.jpg` + `coverAlt` → one image on the left.
+  - neither → text only (title and details on the left, description on the right).
+- `summary` (max 160 characters) is always shown; the text below the `---` is shown in full inside the
+  featured card, under the summary: keep it to a few lines. The compact list shows only the summary.
+- Work and Education: the text below the `---` is shown under the entry. Playground (folder `side/`): it is a private note,
   not shown (the grid shows image, title, tool, year and the video link).
 - Lists written as `[a, b, c]`: put quotes around any item that contains a comma,
   e.g. `["Git (Fork, SourceTree)", Rider]`, otherwise it is split in two.
 - Socials in `profile.yaml`: labels `GitHub` and `LinkedIn` get their icon, any other label a generic link icon.
-- Interface words (Present, Read more, link button texts, ...) are in `site/site.yaml` under `ui`.
+- Hero photo: `photo: ./name.jpg` (next to `profile.yaml`) plus `photoAlt`. It is cropped to a circle and
+  zoomed on the face, so a portrait with the face in the upper middle works best. Delete both lines to hide it.
+- Skills: groups in `about/about.md` (`skills:`), shown in the Hero under the contact buttons.
+- Interface words (Present, Play video, Skills, link button texts, ...) are in `site/site.yaml` under `ui`.
 - Videos are links (YouTube/Vimeo), never committed files.
 - Markdown stays plain: no MDX, no components inside content files.
 
@@ -94,7 +102,7 @@ Conventions:
 - Add `class="reveal"` to an element: the first time it enters the screen it rises from below and fades in
   (a timed transition, independent of scroll speed). `style="--reveal-order: 1"` (2, 3, ...) starts it a
   little after its siblings. New content entries are animated automatically.
-- A small script (`src/scripts/reveal.ts`, IntersectionObserver) marks elements as they enter. Without
+- A small script (`src/scripts/reveal.ts`, IntersectionObserver) marks elements as they enter; a click on a menu link replays the reveal of that section. Without
   JavaScript, and for visitors with reduced motion, nothing is hidden: everything is shown at once.
 - The header background fades in with pure CSS (`animation-timeline: scroll()`, `--header-solid-after`).
 - Animate only `opacity` and `transform`. In component styles write `animation-timeline` with longhands
