@@ -37,7 +37,8 @@ names the file and the field.
 | `work/`                | Jobs, newest first                                  | one `.md` file                            |
 | `projects/`            | Projects (featured + others)                        | one `.md` file (+ optional image)         |
 | `education/`           | Degrees, thesis, awards                             | one `.md` file                            |
-| `side/`                | Blender / Unreal / course work                      | one `.md` file + its image                |
+| `courses/`             | Certified courses and their projects (in Projects)  | one `.md` file per course                 |
+| `side/`                | Playground: Blender and other experiments           | one `.md` file + its image                |
 | `about/about.md`       | Bio + hobbies (About), skill groups (Hero)          | single file, edit in place                |
 | `site/site.yaml`       | Section order, menu labels, small interface texts   | single file, edit in place                |
 
@@ -70,6 +71,11 @@ Conventions:
   - neither → text only (title and details on the left, description on the right).
 - `summary` (max 160 characters) is always shown; the text below the `---` is shown in full inside the
   featured card, under the summary: keep it to a few lines. The compact list shows only the summary.
+- Courses (folder `courses/`, block "Courses & Certificates" at the end of Projects): one file per course
+  with `title`, `provider`, `year`, `tech`, `order` (lower first) and `projects`, a list of
+  `{ title, summary, github }` in course order (summary max 120 characters, one line), shown as numbered
+  tiles that link to GitHub. The text below the `---` is a one-line description of the course.
+  `certificate: https://ude.my/UC-...` adds a "Certificate" button; leave it out to hide it.
 - Work and Education: the text below the `---` is shown under the entry. Playground (folder `side/`): it is a private note,
   not shown (the grid shows image, title, tool, year and the video link).
 - Text that contains `: ` (colon + space), e.g. a summary like `Master's thesis: a technique...`, must be
@@ -86,6 +92,8 @@ Conventions:
   next to the bio (title "Outside work", `ui.hobbies` in `site.yaml`). Available icons: `volleyball`,
   `dice`, `gamepad`, `tv`, `book`; a new one needs its shape in `src/components/Icon.astro` and its name
   in `hobbyIcons` in `src/content.config.ts`. Delete the list to show the bio alone.
+  A hobby can also be a link: add `link: { url: "https://...", hint: Press start }` (the hint is the small
+  text on the tile). The Video games tile uses it to open the playable portfolio (/portfolio/).
 - Interface words (Present, Play video, Skills, link button texts, ...) are in `site/site.yaml` under `ui`.
 - Videos are links (YouTube/Vimeo), never committed files.
 - Markdown stays plain: no MDX, no components inside content files.

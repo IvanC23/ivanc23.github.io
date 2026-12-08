@@ -1,0 +1,280 @@
+---
+// "Courses & Certificates": certified courses, shown at the end of the Projects section.
+// One file per course in src/content/courses/ (lower `order` first). Each course is a card: provider and
+// year, course name, a one-line description (Markdown body), tags and an optional certificate button;
+// below, the projects built during the course as numbered "levels", each linking to its GitHub repo.
+import { getCollection, render } from 'astro:content';
+import ExternalLink from './ExternalLink.astro';
+import Icon from './Icon.astro';
+import TagList from './TagList.astro';
+import { getSite } from '../lib/content';
+
+const site = await getSite();
+const courses = await Promise.all(
+  (await getCollection('courses'))
+    .sort((a, b) => a.data.order - b.data.order || b.data.year - a.data.year)
+    .map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+{
+  courses.length > 0 && (
+    <div class="courses">
+      <h3 class="courses-title reveal">{site.ui.courses}</h3>
+      <ul class="course-list" role="list">
+        {courses.map(({ entry, Content }) => (
+          <li>
+            <article class="course reveal" aria-labelledby={`course-${entry.id}`}>
+              <header class="course-head">
+                <div class="course-info">
+                  <p class="course-eyebrow">
+                    <span>{entry.data.provider}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{entry.data.year}</span>
+                  </p>
+                  <h4 id={`course-${entry.id}`}>{entry.data.title}</h4>
+                  {entry.body?.trim() && (
+                    <div class="course-text">
+                      <Content />
+                    </div>
+                  )}
+                </div>
+                <div class="course-side">
+                  <TagList items={entry.data.tech} />
+                  {entry.data.certificate && (
+                    <ExternalLink class="certificate" href={entry.data.certificate}>
+                      <Icon name="award" />
+                      {site.ui.certificate}
+                      <Icon name="arrow" />
+                    </ExternalLink>
+                  )}
+                </div>
+              </header>
+
+              <ol class="levels" role="list">
+                {entry.data.projects.map((project, i) => (
+                  <li class="reveal" style={`--reveal-order: ${i + 1}`}>
+                    <div class:list={['level', { linked: project.github }]}>
+                      <span class="level-number" aria-hidden="true">
+                        {pad(i + 1)}
+                      </span>
+                      <h5 class="level-title">
+                        {project.github ? (
+                          <ExternalLink class="level-link" href={project.github}>
+                            {project.title}
+                          </ExternalLink>
+                        ) : (
+                          project.title
+                        )}
+                      </h5>
+                      <p class="level-summary">{project.summary}</p>
+                      {project.github && (
+                        <span class="level-cta" aria-hidden="true">
+                          {site.ui.links.github}
+                          <Icon name="arrow" />
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+<style>
+  .courses {
+    margin-top: var(--space-9);
+  }
+
+  /* Sub-title of the Projects section, with the same accent mark as the section titles, shorter. */
+  .courses-title {
+    margin-bottom: var(--space-6);
+    font-size: var(--text-2xl);
+  }
+
+  .courses-title::before {
+    content: '';
+    display: block;
+    width: var(--space-4);
+    height: 3px;
+    margin-bottom: var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+  }
+
+  .course-list {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .course {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-5);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .course-head {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .course-info {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .course-eyebrow {
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .course-text {
+    max-width: var(--width-prose);
+    color: var(--color-text-muted);
+  }
+
+  .course-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  /* Same look as the project link buttons, filled: the certificate is the course's main action. */
+  .course-side :global(.certificate) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-width) solid var(--color-accent);
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+
+  /* ---------- Projects of the course: numbered "levels" ---------- */
+  .levels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-3);
+  }
+
+  .levels > li {
+    display: grid;
+  }
+
+  .level {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .level-number {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .level-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+  }
+
+  .level-title :global(.level-link) {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  /* The whole tile is clickable: the title link stretches over it. */
+  .level-title :global(.level-link)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .level-summary {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .level-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: auto;
+    padding-top: var(--space-2);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .linked:hover,
+  .linked:focus-within {
+    border-color: var(--color-accent);
+  }
+
+  /* Keyboard focus: outline around the whole tile instead of the title text only. */
+  .level-title :global(.level-link:focus-visible) {
+    outline: none;
+  }
+
+  .linked:has(:global(.level-link:focus-visible)) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .linked:hover,
+    .linked:focus-within {
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .course {
+      padding: var(--space-6);
+    }
+
+    .course-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: var(--space-8);
+    }
+
+    .course-side {
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .course-side :global(.tags) {
+      justify-content: flex-end;
+    }
+  }
+</style>

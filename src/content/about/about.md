@@ -16,7 +16,10 @@ skills:
 hobbies:
   - { label: Team sports, icon: volleyball }
   - { label: Board games, icon: dice }
-  - { label: Video games, icon: gamepad }
+  # A hobby with `link` becomes a clickable tile; `hint` is its small call to action.
+  - label: Video games
+    icon: gamepad
+    link: { url: "https://ivanc23.github.io/portfolio/", hint: Press start }
   - { label: Anime, icon: tv }
   - { label: Manga, icon: book }
 ---

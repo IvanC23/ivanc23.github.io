@@ -139,6 +139,32 @@ const side = defineCollection({
     }),
 });
 
+/** Certified courses, shown under Projects ("Courses & Certificates"): one file per course. */
+const courses = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/courses' }),
+  schema: z.object({
+    title: z.string().min(1),
+    /** Who teaches or certifies it, e.g. "GameDev.tv · Udemy". */
+    provider: z.string().min(1),
+    year,
+    tech: tags,
+    /** Public link of the certificate (e.g. https://ude.my/UC-...): a "Certificate" button when present. */
+    certificate: z.url().optional(),
+    /** Lower comes first. */
+    order: z.number().int().default(100),
+    /** The projects built during the course, in course order. */
+    projects: z
+      .array(
+        z.object({
+          title: z.string().min(1),
+          summary: z.string().min(1).max(120, 'Keep the summary to one line (max 120 characters)'),
+          github: z.url().optional(),
+        }),
+      )
+      .min(1),
+  }),
+});
+
 const about = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/about' }),
   schema: z.object({
@@ -147,7 +173,14 @@ const about = defineCollection({
       .min(1),
     /** About: passions shown as small icon tiles next to the bio. `icon` is one of `hobbyIcons` above. */
     hobbies: z
-      .array(z.object({ label: z.string().min(1), icon: z.enum(hobbyIcons) }))
+      .array(
+        z.object({
+          label: z.string().min(1),
+          icon: z.enum(hobbyIcons),
+          /** Optional: the tile becomes a link (e.g. a playable build); `hint` is its small call to action. */
+          link: z.object({ url: z.url(), hint: z.string().min(1) }).optional(),
+        }),
+      )
       .default([]),
   }),
 });
@@ -187,6 +220,10 @@ const site = defineCollection({
       teamOf: z.string().min(1),
       /** Projects: title above the compact list of non-featured projects. */
       moreProjects: z.string().min(1),
+      /** Projects: title of the certified courses block (src/content/courses). */
+      courses: z.string().min(1),
+      /** Courses: text of the certificate button. */
+      certificate: z.string().min(1),
       /** Projects: text of each link button, one per key of `links` in a project file. */
       links: z.object({
         steam: z.string().min(1),
@@ -211,4 +248,4 @@ const site = defineCollection({
   }),
 });
 
-export const collections = { profile, work, projects, education, side, about, site };
+export const collections = { profile, work, projects, education, side, courses, about, site };
