@@ -1,7 +1,7 @@
 ---
 title: "Paradox! Stuck in the Past"
 summary: A single-screen 2D puzzle platformer where every level is played twice, by a scientist and by his younger self.
-role: Developer
+role: Lead Developer and Level Designer
 year: 2023
 teamSize: 5
 tech: [Unity, C#]
