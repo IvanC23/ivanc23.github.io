@@ -5,6 +5,8 @@ role: Developer (Computer Graphics course)
 year: 2022
 teamSize: 2
 tech: [C++, Vulkan]
+cover: ./air-hockey.jpg
+coverAlt: "Air hockey table seen from above, with a red and a blue mallet and a yellow puck"
 links:
   github: https://github.com/IvanC23/AirHockeyVulkan
 featured: true

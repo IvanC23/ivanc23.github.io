@@ -2,6 +2,7 @@
 // Projects: featured projects as wide cards (one per row), the others as a compact list.
 // One file per project in src/content/projects/; `featured` and `order` decide where and in which order.
 // A featured card shows a YouTube video (`youtube`), else an image (`cover`), else text only.
+// Images fill a fixed frame; portrait or square ones are shown whole over a blurred copy of themselves.
 // The text below the front matter is shown in full inside the card: keep it to a few lines.
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
@@ -40,12 +41,20 @@ const others = all.filter((entry) => !entry.data.featured).sort(byOrder);
                     <YouTubeVideo url={youtube} title={entry.data.title} poster={cover} />
                   ) : (
                     cover && (
-                      <Image
-                        src={cover}
-                        alt={coverAlt ?? ''}
-                        widths={[480, 720, 960, 1280]}
-                        sizes="(min-width: 56rem) 40rem, 100vw"
-                      />
+                      <>
+                        {/* Portrait or square images (phone screenshots) are shown whole, over a blurred
+                            copy of themselves, so every card keeps the same frame whatever the source. */}
+                        {cover.height * 1.2 > cover.width && (
+                          <Image src={cover} alt="" widths={[160]} sizes="160px" class="backdrop" aria-hidden="true" />
+                        )}
+                        <Image
+                          src={cover}
+                          alt={coverAlt ?? ''}
+                          widths={[480, 720, 960, 1280]}
+                          sizes="(min-width: 56rem) 40rem, 100vw"
+                          class:list={{ contain: cover.height * 1.2 > cover.width }}
+                        />
+                      </>
                     )
                   )}
                 </div>
@@ -117,6 +126,8 @@ const others = all.filter((entry) => !entry.data.featured).sort(byOrder);
   }
 
   .media {
+    position: relative;
+    overflow: clip;
     aspect-ratio: 16 / 10;
     background: var(--color-border);
   }
@@ -126,9 +137,22 @@ const others = all.filter((entry) => !entry.data.featured).sort(byOrder);
   }
 
   .media > :global(img) {
+    position: relative;
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .media > :global(img.contain) {
+    object-fit: contain;
+  }
+
+  /* Blurred, darkened fill behind a portrait image (decorative). */
+  .media > :global(img.backdrop) {
+    position: absolute;
+    inset: 0;
+    transform: scale(1.2);
+    filter: blur(1.5rem) brightness(0.55);
   }
 
   .body {
@@ -170,8 +194,10 @@ const others = all.filter((entry) => !entry.data.featured).sort(byOrder);
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     }
 
+    /* Same 16:10 frame in every card, whatever the image size; centred if the text is taller. */
     .with-media .media {
-      align-self: stretch;
+      align-self: center;
+      width: 100%;
     }
 
     /* Text only: title and details on the left, description on the right, tags and links below. */

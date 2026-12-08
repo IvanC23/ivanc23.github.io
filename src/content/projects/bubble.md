@@ -4,6 +4,8 @@ summary: "Master's thesis: a technique for group navigation in VR that aims to r
 role: Developer and researcher (MSc thesis)
 year: 2024
 tech: [Unity, C#, Virtual Reality, Group navigation, User study]
+cover: ./bubble.jpg
+coverAlt: "Multiplayer VR scene with avatars in a park, a minimap and a navigation menu held in the user's hand"
 links:
   paper: https://www.politesi.polimi.it/handle/10589/218817
 featured: true

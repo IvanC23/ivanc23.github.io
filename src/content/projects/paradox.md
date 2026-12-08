@@ -5,6 +5,8 @@ role: Lead Developer and Level Designer
 year: 2023
 teamSize: 5
 tech: [Unity, C#]
+cover: ./paradox.jpg
+coverAlt: "Paradox! key art: the young and the old scientist dodging laser beams around the game logo"
 links:
   steam: https://store.steampowered.com/app/3129310/Paradox_Stuck_in_the_Past/
 featured: true

@@ -4,6 +4,8 @@ summary: A 3D digital twin of a factory where machines build assembled products,
 role: Developer
 year: 2024
 tech: [Unity, C#, Digital twin]
+cover: ./pipeline-simulation.jpg
+coverAlt: "Pipeline Simulation: grey factory machines connected by conveyor lines on a flat yellow ground, simulation paused"
 links:
   github: https://github.com/IvanC23/Test_Digital_Twin
 featured: true

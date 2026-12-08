@@ -4,6 +4,8 @@ summary: A mobile game demo inspired by Cards Factory, with several levels and N
 role: Solo developer
 year: 2026
 tech: [Unity, C#, Mobile]
+cover: ./cards-factory.jpg
+coverAlt: "Cards Factory Mobile: cards moving on a conveyor belt above coloured card stacks"
 links:
   github: https://github.com/IvanC23/CardCreationGame
 featured: true

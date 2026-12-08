@@ -4,6 +4,8 @@ summary: "A mobile basketball game: score as many points as possible in 60 secon
 role: Solo developer
 year: 2024
 tech: [Unity, C#, Android]
+cover: ./basket-mobile.jpg
+coverAlt: "Basket Mobile: a flaming basketball going through the hoop with a +5 Board Shot bonus"
 links:
   github: https://github.com/IvanC23/BasketMobile
 featured: true

@@ -5,6 +5,10 @@ role: Developer
 year: 2023
 teamSize: 2
 tech: [Flutter, Dart, Spotify API]
+cover: ./spotiquiz.jpg
+coverAlt: "SpotiQuiz profile screen on a tablet with level, quizzes played and answer statistics"
 links:
   github: https://github.com/IvanC23/SpotiQuiz
+featured: true
+order: 8
 ---

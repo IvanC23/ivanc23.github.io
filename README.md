@@ -63,7 +63,9 @@ Conventions:
 - A featured card has one of three looks, chosen by the fields you fill:
   - `youtube: https://www.youtube.com/watch?v=...` → the video plays inside the card (YouTube loads only
     when the visitor presses play). An optional `cover` becomes its thumbnail, otherwise YouTube's is used.
-  - `cover: ./name.jpg` + `coverAlt` → one image on the left.
+  - `cover: ./name.jpg` + `coverAlt` → one image on the left, in the same 16:10 frame on every card.
+    Any size works: landscape images fill the frame (edges may be cropped), portrait or square ones
+    (phone screenshots) are shown whole over a blurred copy of themselves.
   - neither → text only (title and details on the left, description on the right).
 - `summary` (max 160 characters) is always shown; the text below the `---` is shown in full inside the
   featured card, under the summary: keep it to a few lines. The compact list shows only the summary.
