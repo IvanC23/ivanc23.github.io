@@ -11,6 +11,11 @@ export default defineConfig({
     defaultLocale: 'en',
   },
 
+  // YouTube thumbnails of project videos are downloaded and optimized at build time, then served from this site.
+  image: {
+    domains: ['i.ytimg.com'],
+  },
+
   // Fonts are downloaded at build time and served from this site (no runtime calls to third parties).
   // To change a font, change `name` here; the CSS variables used in src/styles/tokens.css stay the same.
   fonts: [

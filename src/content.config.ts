@@ -5,6 +5,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { sectionIds } from './sections';
+import { youtubeId } from './lib/youtube';
 
 // ---------- Shared field helpers ----------
 
@@ -68,15 +69,22 @@ const work = defineCollection({
 const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),
   schema: ({ image }) =>
-    z.object({
+    z
+      .object({
       title: z.string().min(1),
       summary: z.string().min(1).max(160),
       role: z.string().min(1),
       year,
       teamSize: z.number().int().positive().optional(),
       tech: tags,
-      cover: image(),
-      coverAlt: z.string().min(1),
+      /** One image next to the file. Optional: without image or video the card shows text only. */
+      cover: image().optional(),
+      coverAlt: z.string().min(1).optional(),
+      /** YouTube video played inside the card (it takes the image's place; `cover`, if set, becomes its thumbnail). */
+      youtube: z
+        .url()
+        .refine((url) => youtubeId(url) !== undefined, 'Use a YouTube video link, e.g. https://www.youtube.com/watch?v=...')
+        .optional(),
       links: z
         .object({
           steam: z.url().optional(),
@@ -91,7 +99,8 @@ const projects = defineCollection({
       featured: z.boolean().default(false),
       /** Lower numbers come first. */
       order: z.number().int().default(100),
-    }),
+      })
+      .refine((d) => !d.cover || d.coverAlt, { message: '`coverAlt` is required with `cover`', path: ['coverAlt'] }),
 });
 
 const education = defineCollection({
@@ -166,10 +175,6 @@ const site = defineCollection({
       techLabel: z.string().min(1),
       /** Projects: "Team of" + teamSize, e.g. "Team of 3". */
       teamOf: z.string().min(1),
-      /** Projects: link from a card to the project's own page (only for files with text below the front matter). */
-      caseStudy: z.string().min(1),
-      /** Project page: link back to the Projects section of the home page. */
-      backToProjects: z.string().min(1),
       /** Projects: title above the compact list of non-featured projects. */
       moreProjects: z.string().min(1),
       /** Projects: text of each link button, one per key of `links` in a project file. */
@@ -184,7 +189,9 @@ const site = defineCollection({
       thesis: z.string().min(1),
       /** Side Projects: text of the video link. */
       watchVideo: z.string().min(1),
-      /** About: title above the skill groups. */
+      /** Projects: accessible name of the play button on a card video, followed by the project title. */
+      playVideo: z.string().min(1),
+      /** Hero: title above the skill groups (they live in src/content/about/about.md). */
       skills: z.string().min(1),
       /** Screen reader note added to links that open in a new tab. */
       newTab: z.string().min(1),

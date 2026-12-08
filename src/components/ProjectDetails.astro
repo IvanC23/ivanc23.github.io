@@ -1,6 +1,6 @@
 ---
 // Award badge, "Role · Year · Team" line and link buttons of a project.
-// Shared by the Projects section (cards and list rows) and the project pages.
+// Shared by the featured cards and the compact list rows of the Projects section.
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import ExternalLink from './ExternalLink.astro';
@@ -11,11 +11,9 @@ interface Props {
   entry: CollectionEntry<'projects'>;
   /** Which part to render: the award badge, the meta line or the link buttons. */
   part: 'award' | 'meta' | 'links';
-  /** Optional link to the project's own page, shown first among the link buttons. */
-  pageHref?: string;
 }
 
-const { entry, part, pageHref } = Astro.props;
+const { entry, part } = Astro.props;
 const site = await getSite();
 const links = linksOf(entry, site);
 const meta = metaOf(entry, site);
@@ -44,17 +42,8 @@ const meta = metaOf(entry, site);
 }
 
 {
-  part === 'links' && (pageHref || links.length > 0) && (
+  part === 'links' && links.length > 0 && (
     <ul class="links" role="list">
-      {pageHref && (
-        <li>
-          <a class="link-button primary" href={pageHref}>
-            {site.ui.caseStudy}
-            <Icon name="arrow-right" />
-            <span class="visually-hidden">: {entry.data.title}</span>
-          </a>
-        </li>
-      )}
       {links.map((link) => (
         <li>
           <ExternalLink class="link-button" href={link.url}>
@@ -112,14 +101,8 @@ const meta = metaOf(entry, site);
       color var(--duration-fast) var(--ease-out);
   }
 
-  .links :global(.link-button:hover),
-  .links :global(.link-button.primary) {
+  .links :global(.link-button:hover) {
     background: var(--color-accent);
     color: var(--color-on-accent);
-  }
-
-  .links :global(.link-button.primary:hover) {
-    background: transparent;
-    color: var(--color-accent);
   }
 </style>

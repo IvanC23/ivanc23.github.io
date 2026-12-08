@@ -1,4 +1,4 @@
-// Helpers shared by the Projects section and the project pages (src/pages/projects/[id].astro).
+// Helpers for the Projects section (cards and list rows).
 import type { CollectionEntry } from 'astro:content';
 import { getSite } from './content';
 
@@ -8,12 +8,6 @@ type LinkKey = keyof Site['ui']['links'];
 
 /** Lower `order` first; same order: newest first. */
 export const byOrder = (a: Project, b: Project) => a.data.order - b.data.order || b.data.year - a.data.year;
-
-/** A project gets its own page when its file has text below the front matter. */
-export const hasPage = (entry: Project) => Boolean(entry.body?.trim());
-
-/** URL of a project's page, e.g. "/projects/wildcard-2/" (the id is the file name). */
-export const pageUrl = (entry: Project) => `/projects/${entry.id}/`;
 
 /** Link buttons of a project, in the order they are written in its file. */
 export const linksOf = (entry: Project, site: Site) =>

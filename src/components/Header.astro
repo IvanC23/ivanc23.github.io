@@ -4,19 +4,17 @@ import { getProfile, getSite, getVisibleSections } from '../lib/content';
 const profile = await getProfile();
 const site = await getSite();
 const sections = await getVisibleSections();
-// On the home page the links are plain anchors; on other pages (project pages) they lead back to the home page.
-const home = Astro.url.pathname === '/' ? '' : '/';
 ---
 
 <header class="site-header">
   <div class="container inner">
-    <a class="brand" href={`${home}#top`}>{profile.name}</a>
+    <a class="brand" href="#top">{profile.name}</a>
     <nav class="nav" aria-label={site.ui.navLabel} data-nav>
       <ul role="list">
         {
           sections.map((section) => (
             <li>
-              <a href={`${home}#${section.id}`} data-nav-link>
+              <a href={`#${section.id}`} data-nav-link>
                 {section.label}
               </a>
             </li>

@@ -1,46 +1,78 @@
 ---
 // Projects: featured projects as wide cards (one per row), the others as a compact list.
 // One file per project in src/content/projects/; `featured` and `order` decide where and in which order.
-// A project with text below its front matter also gets its own page (src/pages/projects/[id].astro),
-// linked from the card or row with a "Case study" button.
+// A featured card shows a YouTube video (`youtube`), else an image (`cover`), else text only.
+// The text below the front matter is shown in full inside the card: keep it to a few lines.
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import TagList from '../TagList.astro';
 import ProjectDetails from '../ProjectDetails.astro';
+import YouTubeVideo from '../YouTubeVideo.astro';
 import { getSite } from '../../lib/content';
-import { byOrder, hasPage, pageUrl } from '../../lib/projects';
+import { byOrder } from '../../lib/projects';
 
 const site = await getSite();
 const all = await getCollection('projects');
-const featured = all.filter((entry) => entry.data.featured).sort(byOrder);
+const featured = await Promise.all(
+  all
+    .filter((entry) => entry.data.featured)
+    .sort(byOrder)
+    .map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
 const others = all.filter((entry) => !entry.data.featured).sort(byOrder);
 ---
 
 {
   featured.length > 0 && (
     <ul class="featured" role="list">
-      {featured.map((entry) => (
-        <li>
-          <article class="card reveal" aria-labelledby={`project-${entry.id}`}>
-            <div class="media">
-              <Image
-                src={entry.data.cover}
-                alt={entry.data.coverAlt}
-                widths={[480, 720, 960, 1280]}
-                sizes="(min-width: 56rem) 40rem, 100vw"
-              />
-            </div>
-            <div class="body reveal" style="--reveal-order: 1">
-              <h3 id={`project-${entry.id}`}>{entry.data.title}</h3>
-              <ProjectDetails entry={entry} part="award" />
-              <ProjectDetails entry={entry} part="meta" />
-              <p class="summary">{entry.data.summary}</p>
-              <TagList items={entry.data.tech} />
-              <ProjectDetails entry={entry} part="links" pageHref={hasPage(entry) ? pageUrl(entry) : undefined} />
-            </div>
-          </article>
-        </li>
-      ))}
+      {featured.map(({ entry, Content }) => {
+        const { youtube, cover, coverAlt } = entry.data;
+        const hasMedia = Boolean(youtube || cover);
+        return (
+          <li>
+            <article
+              class:list={['card reveal', hasMedia ? 'with-media' : 'text-only']}
+              aria-labelledby={`project-${entry.id}`}
+            >
+              {hasMedia && (
+                <div class:list={['media', { 'is-video': youtube }]}>
+                  {youtube ? (
+                    <YouTubeVideo url={youtube} title={entry.data.title} poster={cover} />
+                  ) : (
+                    cover && (
+                      <Image
+                        src={cover}
+                        alt={coverAlt ?? ''}
+                        widths={[480, 720, 960, 1280]}
+                        sizes="(min-width: 56rem) 40rem, 100vw"
+                      />
+                    )
+                  )}
+                </div>
+              )}
+              <div class="body reveal" style="--reveal-order: 1">
+                <div class="head">
+                  <h3 id={`project-${entry.id}`}>{entry.data.title}</h3>
+                  <ProjectDetails entry={entry} part="award" />
+                  <ProjectDetails entry={entry} part="meta" />
+                </div>
+                <div class="text">
+                  <p class="summary">{entry.data.summary}</p>
+                  {entry.body?.trim() && (
+                    <div class="prose">
+                      <Content />
+                    </div>
+                  )}
+                </div>
+                <div class="foot">
+                  <TagList items={entry.data.tech} />
+                  <ProjectDetails entry={entry} part="links" />
+                </div>
+              </div>
+            </article>
+          </li>
+        );
+      })}
     </ul>
   )
 }
@@ -60,7 +92,7 @@ const others = all.filter((entry) => !entry.data.featured).sort(byOrder);
               <TagList items={entry.data.tech} />
             </div>
             <div class="row-links">
-              <ProjectDetails entry={entry} part="links" pageHref={hasPage(entry) ? pageUrl(entry) : undefined} />
+              <ProjectDetails entry={entry} part="links" />
             </div>
           </li>
         ))}
@@ -89,7 +121,11 @@ const others = all.filter((entry) => !entry.data.featured).sort(byOrder);
     background: var(--color-border);
   }
 
-  .media :global(img) {
+  .media.is-video {
+    aspect-ratio: 16 / 9;
+  }
+
+  .media > :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -102,24 +138,54 @@ const others = all.filter((entry) => !entry.data.featured).sort(byOrder);
     padding: var(--space-5);
   }
 
-  .summary {
-    max-width: var(--width-prose);
+  .head,
+  .text,
+  .foot {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
   }
 
-  /* Cover on the left (about 60%), text on the right. */
+  .head :global(.award) {
+    justify-self: start;
+  }
+
+  .summary {
+    max-width: var(--width-prose);
+    color: var(--color-text);
+  }
+
+  .text .prose {
+    font-size: var(--text-sm);
+  }
+
   @media (min-width: 56rem) {
-    .card {
-      /* minmax(0, …): the stretched cover must not widen its column through its aspect ratio. */
+    .body {
+      padding: var(--space-6);
+    }
+
+    /* Image or video on the left (about 60%), text on the right. */
+    .with-media {
+      /* minmax(0, …): the stretched media must not widen its column through its aspect ratio. */
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     }
 
-    /* The cover fills the height of its row, even when the text column is taller. */
-    .media {
+    .with-media .media {
       align-self: stretch;
     }
 
-    .body {
-      padding: var(--space-6);
+    /* Text only: title and details on the left, description on the right, tags and links below. */
+    .text-only .body {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: var(--space-5) var(--space-8);
+    }
+
+    .text-only .foot {
+      grid-column: 1 / -1;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      padding-top: var(--space-4);
+      border-top: var(--border-width) solid var(--color-border);
     }
   }
 

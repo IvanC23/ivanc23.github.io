@@ -5,8 +5,6 @@ role: Developer (scenarios, core logic, integration, user study)
 year: 2023
 teamSize: 3
 tech: [Unity, C#, Pico Neo 3 Pro Eye, Eye tracking]
-cover: ./wildcard-2.jpg
-coverAlt: Screenshot of WildCard 2.0, a VR attention-training game
 links:
   paper: https://ouci.dntb.gov.ua/en/works/9QLqQPJl/
 award: UAHCI 2024 Best Paper Award
