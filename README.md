@@ -67,7 +67,7 @@ Conventions:
   - neither → text only (title and details on the left, description on the right).
 - `summary` (max 160 characters) is always shown; the text below the `---` is shown in full inside the
   featured card, under the summary: keep it to a few lines. The compact list shows only the summary.
-- Work and Education: the text below the `---` is shown under the entry. Experiments (folder `side/`): it is a private note,
+- Work and Education: the text below the `---` is shown under the entry. Playground (folder `side/`): it is a private note,
   not shown (the grid shows image, title, tool, year and the video link).
 - Lists written as `[a, b, c]`: put quotes around any item that contains a comma,
   e.g. `["Git (Fork, SourceTree)", Rider]`, otherwise it is split in two.

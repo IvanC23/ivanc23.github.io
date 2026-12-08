@@ -12,7 +12,7 @@ sections:
   - id: education
     label: Education
   - id: side-projects
-    label: Experiments
+    label: Playground
   - id: about
     label: About
 
