@@ -69,6 +69,10 @@ Conventions:
   featured card, under the summary: keep it to a few lines. The compact list shows only the summary.
 - Work and Education: the text below the `---` is shown under the entry. Playground (folder `side/`): it is a private note,
   not shown (the grid shows image, title, tool, year and the video link).
+- Text that contains `: ` (colon + space), e.g. a summary like `Master's thesis: a technique...`, must be
+  wrapped in double quotes, otherwise the build stops with "Nested mappings are not allowed".
+- Images: renders and screenshots exported as large PNGs (often 2-4 MB) should be saved as JPG
+  (about 1600 px wide) before adding them; the site serves resized WebP copies automatically.
 - Lists written as `[a, b, c]`: put quotes around any item that contains a comma,
   e.g. `["Git (Fork, SourceTree)", Rider]`, otherwise it is split in two.
 - Socials in `profile.yaml`: labels `GitHub` and `LinkedIn` get their icon, any other label a generic link icon.
