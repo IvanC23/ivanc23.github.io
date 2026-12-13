@@ -46,3 +46,11 @@ ui:
   hobbies: Outside work
   # Read by screen readers after links that open in a new tab.
   newTab: opens in a new tab
+  # Card that appears above the footer once per page load, when the visitor reaches the end of the page
+  # (the fire on the right edge bursts at the same time). `contact` is the text of the email link,
+  # `dismiss` the name read by screen readers for the close (×) button.
+  finale:
+    title: Level complete
+    text: Thanks for exploring the whole portfolio.
+    contact: Get in touch
+    dismiss: Dismiss message

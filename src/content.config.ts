@@ -261,6 +261,15 @@ const site = defineCollection({
       skills: z.string().min(1),
       /** Screen reader note added to links that open in a new tab. */
       newTab: z.string().min(1),
+      /** End-of-page card above the footer, shown once per page load (src/components/Finale.astro). */
+      finale: z.object({
+        title: z.string().min(1),
+        text: z.string().min(1),
+        /** Text of the email link in the message. */
+        contact: z.string().min(1),
+        /** Accessible name of the close button. */
+        dismiss: z.string().min(1),
+      }),
     }),
   }),
 });

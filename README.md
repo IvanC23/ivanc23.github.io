@@ -39,6 +39,7 @@ Personal portfolio of Ivan Crusco. Static site built with [Astro](https://docs.a
 | Change bio, skills, hobbies      | `about/about.md`.                                                                             |
 | Hide a section or reorder it     | `site/site.yaml` (`hidden: true`, or move it in the list).                                    |
 | Change a button or label text    | `site/site.yaml` under `ui`.                                                                   |
+| Change the end-of-page message   | `site/site.yaml` under `ui.finale` (title, text, email link text, close button name).          |
 
 ## Deploy
 
@@ -158,6 +159,23 @@ Conventions:
 - A small script (`src/scripts/reveal.ts`, IntersectionObserver) marks elements as they enter; a click on a menu link replays the reveal of that section. Without
   JavaScript, and for visitors with reduced motion, nothing is hidden: everything is shown at once.
 - The header background fades in with pure CSS (`animation-timeline: scroll()`, `--header-solid-after`).
+- **Fire meter** (`src/components/FireMeter.astro` + `src/scripts/fire-meter.ts`): a slim bar on the right
+  edge fills from the top down as you scroll, with a green flame at its leading edge that grows and glows
+  brighter at each level. One level per section in the menu (reached when the section's top passes 60% of
+  the window), plus a last one at the very bottom. It follows `site.yaml` automatically: add, hide or
+  reorder sections and the levels follow. No marks on the bar. On a level up the flame flares and throws
+  a few sparks (`src/components/Sparks.astro`), once the scroll stops.
+  Where the browser supports scroll-driven animations the fill moves in pure CSS; elsewhere the script
+  updates it (once per frame). Decorative (`aria-hidden`), shown only with JavaScript.
+- **Finale** (`src/components/Finale.astro`): a "Level complete" card in the page, just above the footer,
+  so it never covers anything. Its space is reserved from the start (invisible until reached, so nothing
+  moves when it arrives). The first time most of it comes into view (once per page load, nothing is
+  stored) it rises in, its top line fills, the flame pops into the round badge with sparks and the text
+  follows; at the same moment the meter's flame bursts (jump, wide flare, all the sparks). It stays until
+  the visitor closes it with ×. Texts in `ui.finale`. Sizes and timings are tokens in `tokens.css`
+  (`--fire-*`, `--spark-*`, `--finale-*`).
+- With reduced motion the meter still fills but nothing flickers, flares or throws sparks, and the card
+  simply appears. Without JavaScript neither is shown (and the card takes no space).
 - Animate only `opacity` and `transform`. In component styles write `animation-timeline` with longhands
   (`animation-name`, ...) or a `var()` in the `animation` shorthand: otherwise the build minifier folds the
   timeline into the shorthand and browsers ignore the whole animation.

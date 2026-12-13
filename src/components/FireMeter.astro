@@ -1,0 +1,231 @@
+---
+// Fire meter: a slim bar on the right edge that fills from the top down while the page scrolls, with a flame
+// at its leading edge that burns brighter at each level (one level per section, a last one at the end).
+// On a level up the flame flares and throws a few sparks; when the end-of-page card appears (Finale.astro)
+// it bursts: bigger flare, a jump and all the sparks. Behavior: src/scripts/fire-meter.ts.
+//
+// Progressive enhancement: shown only when JavaScript runs (html.js-fire, set in BaseLayout).
+// Decorative (aria-hidden): the browser scrollbar and the highlighted menu link already tell where you are,
+// and a progress bar announced while scrolling would only be noise for screen readers.
+import Flame from './Flame.astro';
+import Sparks from './Sparks.astro';
+---
+
+<div class="fire-meter" aria-hidden="true" data-fire-meter>
+  <div class="track">
+    <div class="fill"></div>
+    <div class="rider">
+      <div class="ember">
+        <span class="glow"></span>
+        <span class="flare"></span>
+        <span class="pop">
+          <span class="flicker"><Flame /></span>
+        </span>
+        <Sparks />
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .fire-meter {
+    display: none;
+  }
+
+  :global(html.js-fire) .fire-meter {
+    display: block;
+    position: fixed;
+    z-index: var(--z-fire-meter);
+    top: calc(var(--header-height) + var(--space-6));
+    bottom: var(--space-6);
+    right: var(--fire-offset);
+    width: var(--fire-track-width);
+    pointer-events: none;
+  }
+
+  .track {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-full);
+    background: var(--color-border);
+  }
+
+  /* --fire-progress (0-1) and --fire-level (0, 1, ...) are set by src/scripts/fire-meter.ts. */
+  .fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, var(--color-accent-soft), var(--color-accent));
+    transform-origin: 50% 0;
+    transform: scaleY(var(--fire-progress, 0));
+  }
+
+  /* Full-height layer moved up by the part still to scroll: its bottom edge follows the end of the fill. */
+  .rider {
+    position: absolute;
+    inset: 0;
+    transform: translateY(calc((var(--fire-progress, 0) - 1) * 100%));
+  }
+
+  .ember {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: var(--fire-ember-size);
+    height: calc(var(--fire-ember-size) * 4 / 3);
+    font-size: var(--fire-ember-size); /* sparks are sized in em */
+    transform-origin: 50% 100%;
+    transform: translate(-50%, -80%) scale(calc(0.7 + var(--fire-level, 0) * var(--fire-ember-grow)));
+  }
+
+  .glow,
+  .flare {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--color-fire-glow), transparent);
+  }
+
+  /* The halo burns brighter at each level. */
+  .glow {
+    inset: -60%;
+    opacity: calc(0.2 + var(--fire-level, 0) * 0.11);
+  }
+
+  .flare {
+    inset: -30%;
+    opacity: 0;
+  }
+
+  .pop,
+  .flicker {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 100%;
+  }
+
+  /* ---------- Motion (only without reduced motion; only opacity and transform) ---------- */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .ember {
+      transition: transform var(--duration-slow) var(--ease-out);
+    }
+
+    .glow {
+      transition: opacity var(--duration-slow) var(--ease-out);
+    }
+
+    .flicker {
+      animation: fire-flicker var(--fire-flicker-duration) var(--ease-in-out) infinite alternate;
+    }
+
+    /* Level up. */
+    :global(.is-flaring) .flare {
+      animation: fire-flare var(--fire-flare-duration) var(--ease-out);
+    }
+
+    /* End of the page: the flame jumps, the flare spreads wider. */
+    :global(.is-bursting) .flare {
+      animation: fire-burst var(--fire-burst-duration) var(--ease-out);
+    }
+
+    :global(.is-bursting) .pop {
+      animation: fire-pop var(--fire-burst-duration) var(--ease-out);
+    }
+
+    /* Chrome & co.: the fill follows the scroll on the compositor (no script per frame).
+       Longhands on purpose: the build minifier would fold the timeline into the `animation` shorthand. */
+    @supports (animation-timeline: scroll()) {
+      .fill,
+      .rider {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+      }
+
+      .fill {
+        animation-name: fire-fill;
+      }
+
+      .rider {
+        animation-name: fire-ride;
+      }
+    }
+  }
+
+  @keyframes fire-fill {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes fire-ride {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fire-flicker {
+    from {
+      transform: scale(1, 1);
+    }
+    50% {
+      transform: scale(0.94, 1.07);
+    }
+    to {
+      transform: scale(1.04, 0.96);
+    }
+  }
+
+  @keyframes fire-flare {
+    from {
+      opacity: 1;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.4);
+    }
+  }
+
+  @keyframes fire-burst {
+    from {
+      opacity: 1;
+      transform: scale(0.6);
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: scale(4);
+    }
+  }
+
+  @keyframes fire-pop {
+    from {
+      transform: scale(1);
+    }
+    25% {
+      transform: scale(1.6, 1.9);
+    }
+    55% {
+      transform: scale(0.9, 0.85);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @media print {
+    :global(html.js-fire) .fire-meter {
+      display: none;
+    }
+  }
+</style>

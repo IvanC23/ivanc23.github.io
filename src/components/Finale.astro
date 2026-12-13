@@ -1,0 +1,277 @@
+---
+// End-of-page card, in the page flow just above the footer: it never covers other content.
+// Shown once per page load when the visitor reaches it (src/scripts/fire-meter.ts), with its own entrance:
+// the card rises, its top line fills, the flame pops and throws sparks, the text follows. It stays until
+// the visitor closes it (×) or reloads. Texts: `ui.finale` in src/content/site/site.yaml.
+//
+// Progressive enhancement: without JavaScript the slot is not rendered at all (html.js-fire). With
+// JavaScript its space is reserved from the first paint (the card is there, invisible), so its arrival
+// moves nothing (CLS 0). With reduced motion it simply appears.
+import Icon from './Icon.astro';
+import Flame from './Flame.astro';
+import Sparks from './Sparks.astro';
+import { getProfile, getSite } from '../lib/content';
+
+const profile = await getProfile();
+const site = await getSite();
+const finale = site.ui.finale;
+---
+
+<div class="finale-slot" data-finale-slot>
+  <div class="container">
+    <!-- Live region (polite): announced when the card becomes visible, without moving the focus. -->
+    <div role="status">
+      <div class="finale" data-finale>
+        <div class="medal" aria-hidden="true">
+          <span class="medal-glow"></span>
+          <span class="medal-flame"><span class="flicker"><Flame /></span></span>
+          <Sparks />
+        </div>
+        <div class="body">
+          <p class="title">{finale.title}</p>
+          <p class="text">{finale.text}</p>
+          <a class="contact" href={`mailto:${profile.email}`}>
+            {finale.contact}<span aria-hidden="true"> →</span>
+          </a>
+        </div>
+        <button class="close" type="button" aria-label={finale.dismiss} data-finale-close>
+          <Icon name="close" />
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .finale-slot {
+    display: none;
+  }
+
+  :global(html.js-fire) .finale-slot {
+    display: block;
+    padding-top: var(--space-section);
+  }
+
+  :global(html.js-fire) .finale-slot[hidden] {
+    display: none;
+  }
+
+  .finale {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-5);
+    max-width: var(--finale-width);
+    margin-inline: auto;
+    padding: var(--space-5) var(--space-7) var(--space-5) var(--space-5);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  /* Until it is reached: invisible and out of the tab order, but its space is already there. */
+  .finale:not(:global(.is-in)) {
+    visibility: hidden;
+  }
+
+  /* Accent line on top. */
+  .finale::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--color-accent);
+    transform-origin: 0 50%;
+  }
+
+  .medal {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--finale-medal-size);
+    height: var(--finale-medal-size);
+    border: var(--border-width) solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-accent-soft);
+    font-size: calc(var(--finale-medal-size) * 0.5); /* sparks are sized in em */
+  }
+
+  .medal-glow {
+    position: absolute;
+    inset: -20%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--color-fire-glow), transparent);
+    opacity: 0.6;
+  }
+
+  .medal-flame {
+    position: relative;
+    width: 1em;
+    height: calc(1em * 4 / 3);
+    margin-top: -0.1em;
+  }
+
+  .flicker {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 100%;
+  }
+
+  .title {
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+  }
+
+  .text {
+    margin-top: var(--space-1);
+    color: var(--color-text);
+  }
+
+  .contact {
+    display: inline-block;
+    margin-top: var(--space-2);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+
+  .close {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    cursor: pointer;
+  }
+
+  .close:hover {
+    color: var(--color-text);
+  }
+
+  /* ---------- Entrance and exit (only without reduced motion; only opacity and transform) ---------- */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .finale {
+      --sparks-delay: calc(var(--finale-duration) * 0.7);
+      transition:
+        opacity var(--finale-duration) var(--ease-out),
+        transform var(--finale-duration) var(--ease-out);
+    }
+
+    .finale:not(:global(.is-in)),
+    .finale:global(.is-out) {
+      opacity: 0;
+      transform: translateY(var(--space-6)) scale(0.96);
+    }
+
+    .finale:global(.is-out) {
+      transition-duration: var(--duration-base);
+    }
+
+    .finale::before {
+      transition: transform var(--duration-slow) var(--ease-out) calc(var(--finale-duration) * 0.5);
+    }
+
+    .finale:not(:global(.is-in))::before {
+      transform: scaleX(0);
+    }
+
+    /* The flame pops into the medal, then keeps flickering. */
+    .finale:global(.is-in) .medal-flame {
+      animation: medal-pop var(--duration-slow) var(--ease-out) calc(var(--finale-duration) * 0.4) backwards;
+    }
+
+    .finale:global(.is-in) .medal-glow {
+      animation: medal-glow var(--fire-burst-duration) var(--ease-out) calc(var(--finale-duration) * 0.6) backwards;
+    }
+
+    .flicker {
+      animation: medal-flicker var(--fire-flicker-duration) var(--ease-in-out) infinite alternate;
+    }
+
+    /* Text lines follow one after the other. */
+    .title,
+    .text,
+    .contact {
+      transition:
+        opacity var(--finale-duration) var(--ease-out),
+        transform var(--finale-duration) var(--ease-out);
+    }
+
+    .title {
+      transition-delay: calc(var(--finale-duration) * 0.4);
+    }
+
+    .text {
+      transition-delay: calc(var(--finale-duration) * 0.55);
+    }
+
+    .contact {
+      transition-delay: calc(var(--finale-duration) * 0.7);
+    }
+
+    .finale:not(:global(.is-in)) :is(.title, .text, .contact) {
+      opacity: 0;
+      transform: translateY(var(--space-3));
+    }
+  }
+
+  @keyframes medal-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.2);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.25);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes medal-glow {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    35% {
+      opacity: 1;
+      transform: scale(1.3);
+    }
+    to {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes medal-flicker {
+    from {
+      transform: scale(1, 1);
+    }
+    50% {
+      transform: scale(0.95, 1.06);
+    }
+    to {
+      transform: scale(1.03, 0.97);
+    }
+  }
+
+  @media print {
+    :global(html.js-fire) .finale-slot {
+      display: none;
+    }
+  }
+</style>

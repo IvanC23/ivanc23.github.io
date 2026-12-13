@@ -1,0 +1,71 @@
+---
+// A handful of sparks that fly up and out of a flame, then fade. Decorative (inside aria-hidden wrappers).
+// Sizes are in em: the parent sets font-size to the size of its flame.
+// They fly when an ancestor gets the class `sparks-on` (all of them) or `sparks-on sparks-few` (the first 3);
+// --sparks-delay on an ancestor delays them. Only opacity and transform, and never with reduced motion.
+
+// Direction (em) and stagger step of each spark: up and outwards, a bit irregular on purpose.
+const sparks = [
+  { dx: -0.9, dy: -1.6, step: 0 },
+  { dx: 0.8, dy: -1.9, step: 1 },
+  { dx: -0.2, dy: -2.5, step: 2 },
+  { dx: 1.3, dy: -1.1, step: 1 },
+  { dx: -1.4, dy: -1.2, step: 3 },
+  { dx: 0.4, dy: -2.9, step: 4 },
+  { dx: -0.6, dy: -2.2, step: 5 },
+];
+---
+
+<span class="sparks" aria-hidden="true">
+  {sparks.map(({ dx, dy, step }) => <i class="spark" style={`--dx: ${dx}em; --dy: ${dy}em; --step: ${step}`} />)}
+</span>
+
+<style>
+  .sparks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .spark {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: max(2px, 0.18em);
+    height: max(2px, 0.18em);
+    margin: min(-1px, -0.09em);
+    border-radius: 50%;
+    background: var(--color-accent);
+    opacity: 0;
+  }
+
+  .spark:nth-child(even) {
+    background: var(--color-fire-core);
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(.sparks-on) .spark,
+    :global(.sparks-on.sparks-few) .spark:nth-child(-n + 3) {
+      animation: spark-fly var(--spark-duration) var(--ease-out) both;
+      animation-delay: calc(var(--sparks-delay, 0ms) + var(--step) * var(--spark-stagger));
+    }
+
+    :global(.sparks-on.sparks-few) .spark:nth-child(n + 4) {
+      animation: none;
+    }
+  }
+
+  @keyframes spark-fly {
+    from {
+      opacity: 0;
+      transform: translate(0, 0) scale(1);
+    }
+    15% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--dx), var(--dy)) scale(0.3);
+    }
+  }
+</style>
