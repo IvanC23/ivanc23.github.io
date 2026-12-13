@@ -96,25 +96,30 @@
   --hero-stagger: 90ms;
   /* Header: scrolling over which its background and border fade in. */
   --header-solid-after: 4rem;
-  /* Fire meter: burst of the flame when a new level is reached. */
+  /* Fire meter: flare of the flame when a new level is reached. */
   --fire-flare-duration: 900ms;
-  /* Fire meter: slow flicker of the flame (one cycle). */
+  /* Fire meter: bigger burst (flare + jump) when the end-of-page card appears. */
+  --fire-burst-duration: 1.1s;
+  /* Fire meter and card: slow flicker of the flame (one cycle). */
   --fire-flicker-duration: 1.8s;
-  /* End-of-page message: how long it stays (paused while hovered or focused) and its entrance. */
-  --finale-visible-for: 8s;
-  --finale-duration: 500ms;
+  /* Sparks thrown by the flame: flight time, and delay between one spark and the next. */
+  --spark-duration: 900ms;
+  --spark-stagger: 60ms;
+  /* End-of-page card: entrance (the flame, text and sparks follow in steps of it). */
+  --finale-duration: 600ms;
 
   /* ---------- Fire meter (scroll progress on the right edge) ---------- */
   --fire-track-width: 3px;
-  --fire-ember-size: 1rem; /* flame at the top of the fill at level 0; it grows with each level */
+  --fire-ember-size: 1rem; /* flame at the end of the fill at level 0; it grows with each level */
   --fire-ember-grow: 0.06; /* how much the flame grows per level (scale step) */
   --fire-offset: 0.375rem; /* from the right edge of the window, inside the page gutter */
-  --finale-width: 22rem;
+  /* ---------- End-of-page card ---------- */
+  --finale-width: 40rem;
+  --finale-medal-size: 3.5rem; /* round badge with the flame */
 
   /* ---------- Layers ---------- */
   --z-fire-meter: 5; /* under the header */
   --z-header: 10;
-  --z-finale: 15;
   --z-skip-link: 20;
 }
 
@@ -125,6 +130,7 @@
     --fire-track-width: 4px;
     --fire-ember-size: 1.25rem;
     --fire-ember-grow: 0.1;
+    --finale-medal-size: 4.5rem;
     --fire-offset: 0.75rem;
   }
 }

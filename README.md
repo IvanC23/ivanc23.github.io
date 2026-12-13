@@ -163,15 +163,19 @@ Conventions:
   edge fills from the top down as you scroll, with a green flame at its leading edge that grows and glows
   brighter at each level. One level per section in the menu (reached when the section's top passes 60% of
   the window), plus a last one at the very bottom. It follows `site.yaml` automatically: add, hide or
-  reorder sections and the levels follow. No marks on the bar.
+  reorder sections and the levels follow. No marks on the bar. On a level up the flame flares and throws
+  a few sparks (`src/components/Sparks.astro`), once the scroll stops.
   Where the browser supports scroll-driven animations the fill moves in pure CSS; elsewhere the script
   updates it (once per frame). Decorative (`aria-hidden`), shown only with JavaScript.
-- **Finale**: the first time the visitor reaches the bottom (once per page load, nothing is stored), a
-  small "Level complete" message slides in at the bottom right. Texts in `ui.finale`; it stays
-  `--finale-visible-for` (8 s, paused while hovered or focused), closes with its × or Esc, never takes
-  the focus. Sizes and timings are tokens in `tokens.css` (`--fire-*`, `--finale-*`).
-- With reduced motion the meter still fills but nothing flickers or flares, and the message appears and
-  disappears without animation. Without JavaScript neither is shown.
+- **Finale** (`src/components/Finale.astro`): a "Level complete" card in the page, just above the footer,
+  so it never covers anything. Its space is reserved from the start (invisible until reached, so nothing
+  moves when it arrives). The first time most of it comes into view (once per page load, nothing is
+  stored) it rises in, its top line fills, the flame pops into the round badge with sparks and the text
+  follows; at the same moment the meter's flame bursts (jump, wide flare, all the sparks). It stays until
+  the visitor closes it with ×. Texts in `ui.finale`. Sizes and timings are tokens in `tokens.css`
+  (`--fire-*`, `--spark-*`, `--finale-*`).
+- With reduced motion the meter still fills but nothing flickers, flares or throws sparks, and the card
+  simply appears. Without JavaScript neither is shown (and the card takes no space).
 - Animate only `opacity` and `transform`. In component styles write `animation-timeline` with longhands
   (`animation-name`, ...) or a `var()` in the `animation` shorthand: otherwise the build minifier folds the
   timeline into the shorthand and browsers ignore the whole animation.

@@ -261,7 +261,7 @@ const site = defineCollection({
       skills: z.string().min(1),
       /** Screen reader note added to links that open in a new tab. */
       newTab: z.string().min(1),
-      /** End-of-page message, shown once per page load at the bottom (src/components/FireMeter.astro). */
+      /** End-of-page card above the footer, shown once per page load (src/components/Finale.astro). */
       finale: z.object({
         title: z.string().min(1),
         text: z.string().min(1),

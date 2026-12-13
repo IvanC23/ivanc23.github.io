@@ -1,0 +1,32 @@
+---
+// Filled flame drawing shared by the fire meter and the end-of-page card. Decorative: it always sits inside
+// an aria-hidden wrapper. It fills its parent; size, flicker and glow are the parent's business.
+---
+
+<svg class="flame" viewBox="0 0 24 32" aria-hidden="true" focusable="false">
+  <path
+    class="outer"
+    d="M12 1c1.2 6.5 8 10.5 8 19a8 8 0 0 1-16 0c0-4.2 2.1-7.2 4.3-9.3.1 3 1.1 5 2.9 6.1C11 11 10.6 6 12 1z"
+  ></path>
+  <path
+    class="core"
+    d="M12.4 14.5c.8 3 3.6 4.8 3.6 8.5a4 4 0 0 1-8 0c0-2.1 1-3.8 2.2-4.8.2 1.3.8 2.3 1.7 2.8-.2-2.4-.1-4.4.5-6.5z"
+  ></path>
+</svg>
+
+<style>
+  .flame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .outer {
+    fill: var(--color-accent);
+  }
+
+  .core {
+    fill: var(--color-fire-core);
+  }
+</style>
