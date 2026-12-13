@@ -2,6 +2,7 @@
 import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import FireMeter from '../components/FireMeter.astro';
 import { getProfile, getSite } from '../lib/content';
 import '../styles/global.css';
 
@@ -42,7 +43,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
     <!-- Reveal on enter (src/styles/motion.css): enabled before the first paint, so nothing flashes.
          Without JavaScript or with reduced motion the class is never set and all content stays visible. -->
+    <!-- The fire meter (FireMeter.astro) is shown only when JavaScript runs: html.js-fire. -->
     <script is:inline>
+      document.documentElement.classList.add('js-fire');
       if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
         document.documentElement.classList.add('js-reveal');
       }
@@ -55,11 +58,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <slot />
     </main>
     <Footer />
+    <FireMeter />
   </body>
 </html>
 
 <script>
   import '../scripts/reveal';
+  import '../scripts/fire-meter';
 </script>
 
 <style>

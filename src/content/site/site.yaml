@@ -46,3 +46,10 @@ ui:
   hobbies: Outside work
   # Read by screen readers after links that open in a new tab.
   newTab: opens in a new tab
+  # Short message shown once per page load when the visitor reaches the end of the page
+  # (the fire meter on the right edge is then at its last level). `contact` is the text of the email link.
+  finale:
+    title: Level complete
+    text: Thanks for exploring the whole portfolio.
+    contact: Get in touch
+    dismiss: Dismiss message

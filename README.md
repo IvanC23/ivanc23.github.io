@@ -39,6 +39,7 @@ Personal portfolio of Ivan Crusco. Static site built with [Astro](https://docs.a
 | Change bio, skills, hobbies      | `about/about.md`.                                                                             |
 | Hide a section or reorder it     | `site/site.yaml` (`hidden: true`, or move it in the list).                                    |
 | Change a button or label text    | `site/site.yaml` under `ui`.                                                                   |
+| Change the end-of-page message   | `site/site.yaml` under `ui.finale` (title, text, email link text, close button name).          |
 
 ## Deploy
 
@@ -158,6 +159,18 @@ Conventions:
 - A small script (`src/scripts/reveal.ts`, IntersectionObserver) marks elements as they enter; a click on a menu link replays the reveal of that section. Without
   JavaScript, and for visitors with reduced motion, nothing is hidden: everything is shown at once.
 - The header background fades in with pure CSS (`animation-timeline: scroll()`, `--header-solid-after`).
+- **Fire meter** (`src/components/FireMeter.astro` + `src/scripts/fire-meter.ts`): a slim bar on the right
+  edge fills while you scroll, with a green flame on top that grows and glows brighter at each level.
+  One level per section in the menu (a notch on the bar marks where it is reached), plus a last one at the
+  very bottom. It follows `site.yaml` automatically: add, hide or reorder sections and the notches follow.
+  Where the browser supports scroll-driven animations the fill moves in pure CSS; elsewhere the script
+  updates it (once per frame). Decorative (`aria-hidden`), shown only with JavaScript.
+- **Finale**: the first time the visitor reaches the bottom (once per page load, nothing is stored), a
+  small "Level complete" message slides in at the bottom right. Texts in `ui.finale`; it stays
+  `--finale-visible-for` (8 s, paused while hovered or focused), closes with its × or Esc, never takes
+  the focus. Sizes and timings are tokens in `tokens.css` (`--fire-*`, `--finale-*`).
+- With reduced motion the meter still fills but nothing flickers or flares, and the message appears and
+  disappears without animation. Without JavaScript neither is shown.
 - Animate only `opacity` and `transform`. In component styles write `animation-timeline` with longhands
   (`animation-name`, ...) or a `var()` in the `animation` shorthand: otherwise the build minifier folds the
   timeline into the shorthand and browsers ignore the whole animation.
