@@ -12,7 +12,6 @@
 // Only reads positions and toggles classes/custom properties on the page's own elements: no network.
 
 const meter = document.querySelector<HTMLElement>('[data-fire-meter]');
-const ticks = [...document.querySelectorAll<HTMLElement>('[data-fire-tick]')];
 const region = document.querySelector<HTMLElement>('[data-finale-region]');
 const template = document.querySelector<HTMLTemplateElement>('[data-finale-template]');
 
@@ -54,7 +53,6 @@ if (meter) {
       const top = section.getBoundingClientRect().top + window.scrollY;
       return maxScroll > 0 ? clamp((top - viewport * LEVEL_LINE) / maxScroll) : 0;
     });
-    ticks.forEach((tick, index) => tick.style.setProperty('--at', (thresholds[index] ?? 1).toFixed(4)));
   }
 
   function setLevel(next: number) {
@@ -86,13 +84,7 @@ if (meter) {
     const atEnd = maxScroll - y <= 2;
     meter!.style.setProperty('--fire-progress', progress.toFixed(4));
 
-    let passed = 0;
-    thresholds.forEach((threshold, index) => {
-      const lit = progress >= threshold - 0.0001;
-      if (lit) passed += 1;
-      ticks[index]?.classList.toggle('is-lit', lit);
-    });
-
+    const passed = thresholds.filter((threshold) => progress >= threshold - 0.0001).length;
     const next = passed + (atEnd ? 1 : 0);
     if (next !== level) setLevel(next);
     if (atEnd && scrolled && !finaleShown) showFinale();

@@ -160,9 +160,10 @@ Conventions:
   JavaScript, and for visitors with reduced motion, nothing is hidden: everything is shown at once.
 - The header background fades in with pure CSS (`animation-timeline: scroll()`, `--header-solid-after`).
 - **Fire meter** (`src/components/FireMeter.astro` + `src/scripts/fire-meter.ts`): a slim bar on the right
-  edge fills while you scroll, with a green flame on top that grows and glows brighter at each level.
-  One level per section in the menu (a notch on the bar marks where it is reached), plus a last one at the
-  very bottom. It follows `site.yaml` automatically: add, hide or reorder sections and the notches follow.
+  edge fills from the top down as you scroll, with a green flame at its leading edge that grows and glows
+  brighter at each level. One level per section in the menu (reached when the section's top passes 60% of
+  the window), plus a last one at the very bottom. It follows `site.yaml` automatically: add, hide or
+  reorder sections and the levels follow. No marks on the bar.
   Where the browser supports scroll-driven animations the fill moves in pure CSS; elsewhere the script
   updates it (once per frame). Decorative (`aria-hidden`), shown only with JavaScript.
 - **Finale**: the first time the visitor reaches the bottom (once per page load, nothing is stored), a
